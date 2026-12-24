@@ -1,0 +1,1 @@
+(function(){var I=[].slice.call(document.querySelectorAll('.cov figure img')),i=0;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;setInterval(function(){if(document.hidden)return;var n=(i+1)%I.length;if(!I[n].complete){I[n].loading='eager';return;}I[i].classList.remove('on');I[n].classList.add('on');i=n;},4200);I.forEach(function(x){x.loading='eager'});})();

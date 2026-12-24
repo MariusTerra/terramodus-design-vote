@@ -1,0 +1,6 @@
+(function(){var D=JSON.parse(document.getElementById('wzd').textContent),W=document.querySelector('.wz'),Q=[].slice.call(W.querySelectorAll('.q')),A={},L=W.querySelector('.rs-l');
+function go(n){W.dataset.step=n;Q.forEach(function(q){q.hidden=+q.dataset.q!==n});var h=Q[n-1].querySelector('h2');h.focus({preventScroll:true});if(W.getBoundingClientRect().top<-60||n===4)W.querySelector('.wz-b').scrollIntoView({block:'start'});}
+W.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.a){A.a=b.dataset.a;A.an=b.textContent.trim();go(2);}else if(b.dataset.b){A.b=+b.dataset.b;A.bn=b.textContent.trim();go(3);}else if(b.dataset.c){A.c=b.dataset.c;res();go(4);}else if(b.classList.contains('bk')){go(+W.dataset.step===4?1:+W.dataset.step-1);}});
+function res(){var k=D.r[A.a][A.b].split(' ');L.innerHTML=k.map(function(x){var s=D.s[x];return '<article><img src="../img/'+s[2]+'-s.webp" alt=""><div><h3><a href="'+x+'.html">'+s[0]+'</a></h3><p>'+s[1]+'</p><p class="v"><b>'+s[3]+'</b> '+s[4]+'</p><p>Gausite: '+s[6]+'</p><p>Paruoškite: '+s[5].charAt(0).toLowerCase()+s[5].slice(1)+'</p></div></article>'}).join('');
+tmPick(k[0],'Turime: '+A.an.toLowerCase()+'. Reikia: '+A.bn.toLowerCase()+'. Kada: '+A.c.toLowerCase()+'.');}
+})();

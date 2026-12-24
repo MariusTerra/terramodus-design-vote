@@ -1,0 +1,22 @@
+body.d10{--f:Commissioner,Arial,sans-serif;--fg:#10181F;--mut:#44525F;--acc:#10181F;--on-acc:#fff;--link:#10181F;--line:#B9C6D0;--card:#E4F1F8;--fw:700;--w:1240px;--h1:clamp(40px,6.4vw,92px);font-size:18px}
+h1,h2{letter-spacing:-.035em}
+.hd{background:#BFE0F0;padding:16px max(var(--gut),calc((100vw - var(--w))/2))}.is-in .hd{background:#fff;border-bottom:1px solid var(--line)}.mega{--bg:#fff}
+.sky{background:#BFE0F0;padding:clamp(30px,5vw,80px) max(var(--gut),calc((100vw - 1180px)/2)) clamp(40px,6vw,90px) max(250px,calc((100vw - 1180px)/2 + 190px));display:grid;gap:26px}
+.alt{position:sticky;top:0;height:0;z-index:20;width:210px;margin-left:max(18px,calc((100vw - 1300px)/2))}.alt ol{position:absolute;top:calc(50vh - 190px);left:0;border-left:3px solid currentColor;padding-left:18px;display:grid;gap:22px}.alt a{color:inherit;text-decoration:none;font-weight:500;font-size:16px;opacity:.85;display:block;max-width:130px;line-height:1.2;min-height:24px}.alt a.on{font-weight:800;opacity:1}.alt a:hover{text-decoration:underline}
+.alt i{position:absolute;left:-6px;top:-8px;width:16px;height:16px;background:#FF5A36;transition:transform .12s linear}.alt.dk{color:#fff}
+.lv{padding:clamp(36px,5vw,72px) max(var(--gut),calc((100vw - 1180px)/2)) clamp(36px,5vw,72px) max(250px,calc((100vw - 1180px)/2 + 190px));display:grid;grid-template-columns:1fr;gap:26px;min-height:80vh;align-content:center}
+.lv figure img{width:100%;height:clamp(260px,36vw,470px);object-fit:cover}
+.lv>div{display:grid;grid-template-columns:5fr 7fr;gap:10px 40px}.lv h2{font-size:clamp(32px,4.2vw,60px);line-height:1}.lv p{align-self:end;font-size:19px}.lv ul{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;margin-top:14px}.lv li a{display:block;height:100%;color:inherit;text-decoration:none;border-top:2px solid currentColor;padding:12px 0 20px}.lv li b{display:block;font-size:20px;line-height:1.2}.lv li span{font-size:16px;opacity:.88}.lv li a:hover b{text-decoration:underline}
+.l-oras{background:#D6EBF5}.l-stogas{background:#EAF4F8}.l-vidus{background:#fff}.l-grindys{background:#E7E5E1}.l-gatve{background:#4A4F55;color:#fff}.l-pozemis,.deep{background:#17120E;color:#fff}
+.deep{padding-bottom:var(--sp)}.deep .in{padding:30px max(var(--gut),calc((100vw - 1180px)/2)) 0 max(250px,calc((100vw - 1180px)/2 + 190px));display:grid;gap:var(--sp)}.deep .btn{background:#FF7354;color:#10181F}.deep .ok{color:#111}.deep .h-open dd{color:#D8D0C8}.deep .h-open dl{grid-template-columns:1fr 1fr}
+.ft{background:#17120E;color:#fff;border-top:1px solid #4D443C}
+/* inner: the page also goes down, from light to dark */
+.pg .b-head{grid-column:full-start/full-end;background:#BFE0F0;padding:clamp(20px,3vw,40px) max(var(--gut),calc((100vw - var(--w))/2)) clamp(110px,13vw,190px)}.pg.g-miestams .b-head{background:#4A4F55;color:#fff}.g-miestams .btn{background:#fff;color:#10181F}.g-ataskaitos .b-head{background:#E7E5E1!important}
+.pg .b-head h1{font-size:clamp(38px,5.6vw,80px);max-width:13em}
+.sp .b-img,.ap .b-img,.bp .b-img{grid-column:c-start/c-end;margin-top:calc(var(--sp)*-1 - clamp(80px,9vw,140px))}.b-img img{height:clamp(260px,38vw,520px);object-fit:cover}
+.sp .b-text{grid-column:c-start/span 6}.sp .b-gets{grid-column:span 5/c-end}.sp .b-img2{grid-column:span 5/c-end}.sp .b-uses{grid-column:c-start/span 6}.sp .b-img2{grid-row:5}.sp .b-uses{grid-row:5;align-self:end}
+.sp .b-price{grid-column:c-start/span 5}.sp .b-faq{grid-column:span 6/c-end}
+.b-form{grid-column:full-start/full-end!important;max-width:none;background:#17120E;color:#fff;padding:var(--sp) max(var(--gut),calc((100vw - 680px)/2))}.b-form .btn{background:#FF7354!important;color:#10181F!important}.b-form .ok{color:#111}.pg:has(>.b-form:last-child){padding-bottom:0}
+.sp .b-rel{grid-column:full-start/full-end;background:#17120E;color:#fff;padding:0 max(var(--gut),calc((100vw - var(--w))/2)) var(--sp);margin-top:calc(var(--sp)*-1 - 1px)}.sp .b-rel span{color:#D8D0C8}.sp{padding-bottom:0}
+@media (max-width:940px){.alt{display:none}.sky,.lv,.deep .in{padding-inline:var(--gut)}.lv{min-height:0}.lv>div{grid-template-columns:1fr}.lv ul{grid-template-columns:1fr 1fr}.sp .b-img2,.sp .b-uses{grid-row:auto!important}}
+@media (max-width:620px){.lv ul,.deep .h-open dl{grid-template-columns:1fr}.lv li a{padding-bottom:12px}.lv figure img{height:220px}}

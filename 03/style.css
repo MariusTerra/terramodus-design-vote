@@ -1,0 +1,36 @@
+body.d03{--f:Geologica,Arial,sans-serif;--fg:#0A2540;--mut:#46596E;--acc:#0A2540;--on-acc:#fff;--link:#0A2540;--bg:#fff;--card:#D6E8F7;--line:#BFD2E2;--fw:500;--w:1200px;--h1:clamp(34px,4.6vw,58px)}
+h1,h2{letter-spacing:-.025em}
+.hd{background:var(--card);padding:18px max(var(--gut),calc((100vw - var(--w))/2))}.nav a{font-weight:400}.h-tel{font-weight:500}
+.say{background:var(--card);padding:clamp(20px,3vw,44px) max(var(--gut),calc((100vw - var(--w))/2)) 0}
+.say h1{font-size:19px;letter-spacing:0;font-weight:500;margin-bottom:clamp(14px,2vw,26px)}
+.sent{font:500 clamp(34px,6.1vw,86px)/1.16 var(--fd);letter-spacing:-.035em;min-height:2.4em;text-wrap:pretty}
+.pk{position:relative;display:inline;border-bottom:.07em solid #0A2540;cursor:pointer}
+.pk span::after{content:"";display:inline-block;width:.26em;height:.26em;border-right:.07em solid;border-bottom:.07em solid;transform:translateY(-.26em) rotate(45deg);margin:0 .08em 0 .24em}
+.pk:hover{background:#fff}.pk:focus-within{background:#fff;outline:3px solid #0A2540}
+.pk select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:18px;color:#111;background:#fff}
+.ans{display:grid;grid-template-columns:5fr 7fr;gap:clamp(22px,4vw,56px);margin-top:clamp(26px,4vw,54px);background:#fff;align-items:stretch}
+.ans.in>*{animation:up .45s cubic-bezier(.2,.7,.2,1)}@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.ans-i img{width:100%;height:100%;min-height:330px;max-height:430px;object-fit:cover}
+.ans>div{padding:34px 34px 34px 0;display:grid;gap:14px;align-content:center}.ans h2 a{text-decoration:none}.ans h2{font-size:clamp(26px,2.6vw,38px)}
+.ans-f b{font-size:24px;font-weight:700}.ans-m{color:var(--mut)}.more{font-weight:500}
+.say{padding-bottom:var(--sp)}
+.all{padding-block:var(--sp)}.all-h{margin-bottom:30px}.all>div{columns:3;column-gap:50px}.all section{break-inside:avoid;margin-bottom:36px}.all section h2{font-size:24px;margin-bottom:8px}
+.all li a{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-size:17.5px}.all li a:hover{background:var(--card);padding-left:10px}
+.all li a{transition:padding .15s}
+.pj3{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}.pj3 a{color:inherit;text-decoration:none}.pj3 img{width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:12px}.pj3 b{display:block;font-weight:500;font-size:19px;line-height:1.25}.pj3 span{color:var(--mut)}.pj3 a:hover b{text-decoration:underline}
+.st{display:grid;gap:var(--sp);padding-block:var(--sp)}.b-aud h2{margin-bottom:22px}
+.fb{background:var(--card);padding:var(--sp) 0}
+.ft{background:#0A2540}
+/* inner pages: headings on the left, answers on the right */
+.pg .b-head{grid-column:full-start/full-end;background:var(--card);padding:clamp(20px,3vw,40px) max(var(--gut),calc((100vw - var(--w))/2)) clamp(36px,5vw,64px);margin-bottom:calc(var(--sp)*-.35)}
+.sp .b-head h1,.ap .b-head h1,.bp .b-head h1{font-size:clamp(36px,5.4vw,74px);max-width:15em}
+.sp>section:not(.b-text):not(.b-form),.ap>section.b-needs,.ap>section.b-faq,.kp>.b-faq{display:grid;grid-template-columns:4fr 8fr;column-gap:var(--gap)}
+.sp>section h2{grid-column:1;grid-row:1/span 4}.sp>section:not(.b-text):not(.b-form)>:not(h2),.kp>.b-faq>:not(h2),.ap>.b-faq>:not(h2),.ap>.b-needs>:not(h2){grid-column:2}
+.ap>section h2,.kp>.b-faq h2{grid-column:1;grid-row:1/span 6}
+.b-text{grid-column:5/c-end;font-size:21px}.b-text{grid-column:span 8/c-end}
+.b-facts{grid-column:span 8/c-end}.b-img{grid-column:c-start/c-end}.b-img img{aspect-ratio:21/9;object-fit:cover}
+.b-img2{grid-column:span 8/c-end}.b-steps ol{grid-template-columns:1fr 1fr}.b-price h3{margin-top:6px}
+.b-form{grid-column:full-start/full-end!important;max-width:none;background:var(--card);padding:var(--sp) max(var(--gut),calc((100vw - 720px)/2))}
+.sp:has(.b-rel){padding-bottom:var(--sp)}
+@media (max-width:940px){.all>div{columns:2}.pj3{grid-template-columns:1fr 1fr}.ans{grid-template-columns:1fr}.ans>div{padding:0 22px 28px}.ans-i img{min-height:0;height:230px}.sp>section:not(.b-text):not(.b-form),.ap>section.b-needs,.ap>section.b-faq,.kp>.b-faq{display:block}}
+@media (max-width:620px){.all>div{columns:1}.sent{min-height:4.7em}.b-steps ol{grid-template-columns:1fr}.pj3 b{font-size:17px}}
