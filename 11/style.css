@@ -16,7 +16,7 @@ h1,h2{letter-spacing:-.022em}
 .st{padding-block:var(--sp)}
 .fs{background:#06434D;color:#fff;border:0}
 /* inner: question headings, answer blocks on a calm field */
-.pg .b-head{grid-column:full-start/full-end;background:#06434D;color:#fff;padding:20px max(var(--gut),calc((100vw - var(--w))/2)) 50px;display:grid;grid-template-columns:8fr 4fr;column-gap:50px}.b-head>*{grid-column:1}.b-head .cta{grid-column:2;grid-row:2/span 2;display:grid;align-self:end;justify-items:start}
+.pg .b-head{grid-column:full-start/full-end;background:#06434D;color:#fff;padding:20px max(var(--gut),calc((100vw - var(--w))/2)) 50px;display:grid;grid-template-columns:8fr 4fr;column-gap:50px}.b-head>*{grid-column:1}.b-head .cta{grid-column:2;grid-row:2/span 2;display:grid;align-self:end;justify-items:start}main.kn .b-head>.cta{grid-column:1;grid-row:auto;display:flex}
 .sp .b-facts{margin-top:calc(var(--sp)*-1);background:var(--acc);grid-column:full-start/full-end;padding:24px max(var(--gut),calc((100vw - var(--w))/2));grid-row:2}.sp .b-facts div{border:0;padding:0}.b-facts dt{color:var(--fg)}
 .sp .b-img{grid-column:span 6/c-end;grid-row:3}.sp .b-text{grid-column:c-start/span 6;grid-row:3;font-size:20px}
 .sp .b-gets{grid-column:c-start/span 6}.sp .b-img2{grid-column:span 6/c-end}.sp .b-uses{grid-column:c-start/span 4}.sp .b-steps{grid-column:span 8/c-end}.b-steps ol{grid-template-columns:1fr 1fr}

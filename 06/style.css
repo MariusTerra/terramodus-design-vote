@@ -3,7 +3,7 @@ body.d06{--f:'Red Hat Display',Arial,sans-serif;--bg:#0C0F12;--fg:#fff;--mut:#B4
 .nav{margin:40px 0 0}.nav>ul{display:block}.nav a{display:block;font-size:20px;font-weight:500;padding:9px 0}.nav [aria-current]{color:var(--acc)}
 .rail-b{margin-top:auto;display:grid;gap:8px;width:100%}.rail-b a:not(.btn){color:#fff;text-decoration:none;font-weight:500}.rail-b a:first-child{font-size:20px;font-weight:700}.rail-b .btn{margin-top:12px;padding-inline:12px}
 main,.fs,.demo+.skip{margin-left:var(--rail)}
-.pn{position:relative;height:calc(100vh - 34px);min-height:560px;max-height:900px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}
+.pn{position:relative;height:calc(100vh - 34px);min-height:560px;max-height:900px;overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .pn.dr{cursor:grabbing}.pn:focus-visible{outline-offset:-3px}
 .sc{position:absolute;inset:0;visibility:hidden}.sc.on{visibility:visible}
 .tr{display:flex;height:100%;width:max-content;will-change:transform}.fr{position:relative;height:100%;aspect-ratio:var(--ar);flex:none}.fr img{width:100%;height:100%;max-width:none;object-fit:fill;pointer-events:none}

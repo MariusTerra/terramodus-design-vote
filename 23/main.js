@@ -116,7 +116,7 @@
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); }, again = () => { if (dead) return; layout(); told = ''; dirty = 1; kick(); };
     /* the phone may take the graphics memory away while the page sleeps: start again on a new canvas, after three times stay with the pictures */
-    cv.addEventListener('webglcontextlost', () => { dead = true; scene.lost = (scene.lost || 0) + 1; mod.classList.toggle('off', q > .3); const c = cv.cloneNode(); c.className = ''; cv.replaceWith(c); if (scene.lost < 4) setTimeout(scene, 500); else { mod.classList.remove('off'); body.classList.remove('live', 'drawn'); hero.classList.remove('off'); hero.style.opacity = ''; } });
+    cv.dataset.own = 1; cv.addEventListener('webglcontextlost', () => { dead = true; scene.lost = (scene.lost || 0) + 1; mod.classList.toggle('off', q > .3); const c = cv.cloneNode(); c.className = ''; cv.replaceWith(c); if (scene.lost < 4) setTimeout(scene, 500); else { mod.classList.remove('off'); body.classList.remove('live', 'drawn'); hero.classList.remove('off'); hero.style.opacity = ''; } });
     let w0 = innerWidth, h0 = innerHeight; addEventListener('resize', () => { if (ph && innerWidth === w0 && Math.abs(innerHeight - h0) < 140) return; w0 = innerWidth; h0 = innerHeight; again(); });
     addEventListener('scroll', kick, { passive: true }); document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); raf = 0; dirty = 1; kick(); });
     if (document.fonts) { document.fonts.load('800 40px "Encode Sans"').then(again, () => 0); document.fonts.ready.then(again); }

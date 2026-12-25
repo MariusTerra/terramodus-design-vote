@@ -34,10 +34,11 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('.drop[open]').forEach(function (d) { d.open = false; d.querySelector('summary').focus(); }); });
 
   $('[data-find]').forEach(function (inp) {
-    var items = $('[data-list] [data-q]'), groups = $('[data-list] [data-group]'), none = document.querySelector('[data-none]'), out = inp.parentNode.querySelector('[data-find-n]'), hay = items.map(function (e) { return e.getAttribute('data-q'); });
+    var items = $('[data-list] [data-q]'), groups = $('[data-list] [data-group]'), none = document.querySelector('[data-none]'), out = inp.parentNode.querySelector('[data-find-n]'), hay = items.map(function (e) { return e.getAttribute('data-q'); }), ix = $('[data-ix]'), ixg = $('[data-ixg]');
     function run() {
       var q = inp.value.trim(), r = q && tmFind(q, hay), n = 0;
-      items.forEach(function (li, i) { var ok = !q || !!r[i]; li.hidden = !ok; n += ok ? 1 : 0; });
+      items.forEach(function (li, i) { var ok = !q || !!r[i]; li.hidden = !ok; if (ix[i]) ix[i].hidden = !ok; n += ok ? 1 : 0; });
+      ixg.forEach(function (g) { g.hidden = !g.querySelector('[data-ix]:not([hidden])'); });
       groups.forEach(function (g) { g.hidden = !g.querySelector('[data-q]:not([hidden])'); });
       if (none) none.hidden = n > 0;
       if (out) out.textContent = q ? 'Rasta paslaugų: ' + n : '';

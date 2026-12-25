@@ -9,7 +9,7 @@ window.D22={"c":[62,-92,160],"d":300,"el":20,"az":200,"p":{"pastatu-skenavimas":
 
   /* list of all services: the place of the service under the pointer */
   const see = $('.see'); if (see) {
-    const show = e => { const li = e.target.closest && e.target.closest('[data-s]'); if (!li || see.dataset.s === li.dataset.s || !see.offsetWidth) return; const s = see.dataset.s = li.dataset.s, im = new Image(); im.onload = () => { if (see.dataset.s !== s) return; $('img', see).src = im.src; $('b', see).textContent = $('b', li).textContent; $('.pole', see).style.setProperty('--y', D.p[s].y); }; im.src = `../duom/d22/st-${s}-m.webp`; };
+    const show = e => { const li = e.target.closest && e.target.closest('[data-s]'); if (!li || see.dataset.s === li.dataset.s || !see.offsetWidth) return; const s = see.dataset.s = li.dataset.s, im = new Image(); im.onload = () => { if (see.dataset.s !== s) return; const m = $('img', see); m.src = im.src; m.style.cssText = li.dataset.c; $('b', see).textContent = $('b', li).textContent; $('.pole', see).style.setProperty('--y', li.dataset.y); }; im.src = li.dataset.i; };
     document.addEventListener('pointerover', show); document.addEventListener('focusin', show);
   }
   const stage = $('.stage'); if (!stage) return;
@@ -18,6 +18,7 @@ window.D22={"c":[62,-92,160],"d":300,"el":20,"az":200,"p":{"pastatu-skenavimas":
   /* ---------- camera: what is looked at (t), from which side (az, el, d), px per unit of the image plane (s) and where t falls on the screen (x, y) ---------- */
   let W = 2, H = 2, P = [], put = [];
   const win = (l, r, t, b) => ({ l, r, t, b });
+  const side0 = az => D.sides.reduce((m, k) => Math.abs(turn(az, k)) < Math.abs(turn(az, m)) ? k : m);
   function whole(az) { return { t: D.c, az, el: D.el, d: D.d, w: win(-.44, .44, .155, -.275), img: `../duom/d22/a${az}${small ? '-m' : ''}.webp`, k: 1, g: 0, f0: -400, f1: -300 }; }
   function pose(id, i) {
     const w = wide.matches; let p;
@@ -30,8 +31,22 @@ window.D22={"c":[62,-92,160],"d":300,"el":20,"az":200,"p":{"pastatu-skenavimas":
     const q = D.p[id], a = arts[i], f = $('.ban', a), tx = $('.tx', a);
     const y0 = w ? 0 : f.offsetHeight, y1 = w ? H - (bar ? 60 : 0) : tx.offsetTop, h = Math.max(80, y1 - y0), x = w ? Math.min(.72 * W, Math.max(.62 * W, .52 * h + tx.offsetLeft + tx.offsetWidth + 18)) : W * .6, L = w ? .56 : .80, T = w ? 1 : .56;
     put.push(() => { a.style.setProperty('--x', w ? x.toFixed(1) + 'px' : '60%'); a.style.setProperty('--by', w ? 'var(--bh)' : y0 + 'px'); }); /* the points begin to the right of the words */
-    const K = Math.max(h, (W - x) / T, w ? 0 : x / L), u = q.hm / q.d; /* K: screen height of hm metres */
-    return { t: q.a, az: q.az, el: q.el, d: q.d, w: win(-L * u, T * u, (q.y + .02) * u, -(1.02 - q.y) * u), img: `../duom/d22/st-${id}${w ? '' : '-m'}.webp`, s: K / u, x, y: y0 + q.y * h, k: q.st ? 0 : 1, g: q.st ? 1 : 0, f0: w ? x - .52 * K : -400, f1: w ? x - .34 * K : -300 };
+    const u = q.hm / q.d, pic = $('.pic', a); let own = null;
+    if (pic) { /* the service's own picture: its spot stands under the pole */
+      const [su, sv, all] = pic.dataset.o.split(' ').map(Number), m = $('.im img', pic), A = m.getAttribute('height') / m.getAttribute('width');
+      const l = w ? tx.offsetLeft + tx.offsetWidth + 30 : 0, t = w && !orb ? 0 : f.offsetHeight, bw = W - l, bh = y1 - t, lo = w && !orb ? f.offsetHeight : 0, px = x - l, fit = [px / su, (bw - px) / (1 - su), (all ? bh - lo : bh) / A];
+      const iw = all ? Math.min(...fit) : Math.max(...fit), ih = iw * A, py = all ? lo + (bh - lo - ih) / 2 + sv * ih : Math.min(Math.max(lo + (Math.min(bh, orb ? bh : innerHeight - stage.getBoundingClientRect().top - scrollY) - lo) * .56, bh - (1 - sv) * ih), sv * ih); /* the spot is on the screen before scrolling */
+      own = { x, y: t + py, box: [l, t, bw, bh], im: [px - su * iw, py - sv * ih, iw, ih] };
+      if (!orb) return { own, img: '' };
+      if (w) { /* the scanned place steps back into the corner beside the flag */
+        const cw = W - x, ch = f.offsetHeight; let o;
+        if (q.st) { const k = Math.max(ch, cw / 1.36); o = { t: q.a, az: q.az, el: q.el, d: q.d, w: win(-.8 * u, .56 * u, (q.y + .02) * u, -(1.02 - q.y) * u), img: `../duom/d22/st-${id}-m.webp`, s: k / u, x: x + cw * .588, y: Math.min(Math.max(.62 * ch, ch - (1.02 - q.y) * k), (q.y + .02) * k), k: 0, g: 1 }; }
+        else { const az = side0(q.az); o = whole(az); o.img = `../duom/d22/a${az}-m.webp`; o.s = Math.min(ch / .43, cw / .88) * .98; o.x = x + cw / 2; o.y = ch / 2 - .06 * o.s; }
+        return Object.assign(o, { own, f0: x - 30, f1: x });
+      }
+    }
+    const low = !w && q.st && !own, K = Math.max(h, (W - x) / T, w ? 0 : x / L) * (low ? 1.25 : 1); /* K: screen height of hm metres; low: on phones the street lies down on the words, no empty band under it */
+    return { own, t: q.a, az: q.az, el: q.el, d: q.d, w: win(-L * u, T * u, (q.y + .02) * u, -(1.02 - q.y) * u), img: own ? '' : `../duom/d22/st-${id}${w ? '' : '-m'}.webp`, s: K / u, x, y: low ? y1 - .075 * K : y0 + q.y * h, k: q.st ? 0 : 1, g: q.st ? 1 : 0, f0: w ? x - .52 * K : -400, f1: w ? x - .34 * K : -300 };
   }
   const eyeOf = p => { const a = p.az * R, e = p.el * R; return [p.t[0] + p.d * Math.sin(a) * Math.cos(e), p.t[1] + p.d * Math.cos(a) * Math.cos(e), p.t[2] + p.d * Math.sin(e)]; };
   function fly(a, b, t) { /* step back, turn the short way round, come closer again */
@@ -61,7 +76,7 @@ if(uV.x>0.){vec2 q=uv*uW.xy+uW.zw;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){
  float d=clamp((uV.x*(1.+uV.w)-uv.x)/uV.w,0.,1.)*uV.y;vec2 g=gl_FragCoord.xy/uV.z,id=floor(g);float n=hash(id);
  float r=1.3*smoothstep(n*.72,n*.72+.28,d);if(length(fract(g)-.5)<r)col=texture(uS,q).rgb;}}
 o=vec4(col,1.);}`;
-  const can = !calm && window.TM3D && window.WebGL2RenderingContext; let G = null, gl = null, sh = null; const castle = [], street = [], less = small || TM.slow, SIZE = [1.3, .92, .62], SIZG = [.5, .32];
+  const can = !calm && cv && window.TM3D && window.WebGL2RenderingContext; let G = null, gl = null, sh = null; const castle = [], street = [], less = small || TM.slow, SIZE = [1.3, .92, .62], SIZG = [.5, .32];
   /* next to the text fewer and fewer points are left. uB: width of the view, where nothing is left, where everything is */
   function make() { /* the graphics card is asked for only when the page is already on the screen */
     try { G = TM3D(cv, { dpr: small ? 2 : 1.5, edl: .3, rad: 1.2, bg: [1, 1, 1], post: POST }); gl = G.gl; sh = G.shader({ pos: `vec4 s=uP*uV*vec4(p,1.);float x=((s.x/s.w*.5+.5)*uB.x-uB.y)/(uB.z-uB.y);if(hash(id*2.17+3.)>x){gl_Position=vec4(2.);gl_PointSize=0.;return;}` }); } catch (e) { G = null; }
@@ -104,26 +119,34 @@ o=vec4(col,1.);}`;
   /* ---------- where we are ---------- */
   let cur = -1, now = null, F = null, hand = 0, spin = 0, drag = 0, let0 = 0, base = 0, dwell = 0, step = 1, last = 0, raf = 0, seen = 1, slow = 0, live = 0;
   const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  /* flags of the first screen: three steps over the castle, two flags on the street. While the place is turned every pole stays on its point; of two flags on one step the left one hangs to the left */
+  let NF = {}; const STEP = [['pastatu-breziniai', 'bim-modeliai'], ['grindu-lygumas', 'fotogrametrija'], ['pastatu-skenavimas', 'statybos-kontrole']], ROAD = [['mobilusis-skenavimas', 1], ['kelio-zenklu-duomenu-baze', -1]];
+  function flags(p, moving) {
+    const put = (s, q, side, y) => { const [e, w, h] = NF.f[s], x = clamp(side < 0 ? q.x - w : q.x, moving ? NF.l : 0, W - w - (moving ? 8 : 0)), a = clamp(q.x - x, 0, w), edge = a < 1 || a > w - 1; if (moving) y = Math.min(y, q.y - h - 16); e.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--a:${a.toFixed(1)}px;--s:${edge ? 0 : h - 1}px;--l:${(q.y - y).toFixed(1)}px`; };
+    const h = NF.f[STEP[0][0]][2], low = p.y - .083 * p.s - 10;
+    STEP.forEach((two, k) => two.map(s => [s, toPx(p, D.need[s])]).sort((a, b) => a[1].x - b[1].x).forEach(([s, q], i) => put(s, q, i ? 1 : -1, low - (3 - k) * (h + 7) + 7)));
+    if (!moving) ROAD.forEach(([s, side]) => { const q = toPx(p, D.need[s]); put(s, q, side, q.y - h - Math.max(34, .05 * p.s)); });
+  }
   function measure() {
     stage.classList.add('ms'); W = Math.max(2, stage.clientWidth); H = Math.max(2, stage.clientHeight); put = []; P = ids.map(pose); dirty = 1; /* first everything is read, then everything is written: one layout */
-    const top = orb && orb.offsetTop - $('.hd').offsetHeight, nf = orb && wide.matches && $$('.nf', stage).map(e => [e, e.dataset.n, e.offsetWidth, e.offsetHeight]); stage.classList.remove('ms'); put.forEach(f => f());
-    arts.forEach((a, i) => { const im = $('.sc img', a); if (im) { const r = rect(P[i]), s = $('.sc', a); im.style.cssText = `left:${r[0].toFixed(1)}px;top:${r[1].toFixed(1)}px;width:${r[2].toFixed(1)}px;height:${r[3].toFixed(1)}px`; s.style.setProperty('--px', P[i].x.toFixed(1) + 'px'); s.style.setProperty('--py', P[i].y.toFixed(1) + 'px'); if (!wide.matches) { const c = $('figcaption', s); c.classList.toggle('lf', !!D.p[ids[i]].lf || P[i].x + 27 + c.textContent.length * 8.1 > W - 6); } } });
+    const top = orb && orb.offsetTop - $('.hd').offsetHeight, h1 = orb && $('h1', stage), fl = orb && wide.matches ? $$('.nf', stage).map(e => [e.dataset.n, e, e.offsetWidth, e.offsetHeight]) : []; NF = { f: Object.fromEntries(fl.map(f => [f[0], f.slice(1)])) }; if (h1) { const r = document.createRange(); r.selectNodeContents(h1); NF.l = r.getBoundingClientRect().right + 14; } stage.classList.remove('ms'); put.forEach(f => f());
+    arts.forEach((a, i) => {
+      const p = P[i], o = p.own, s = $('.sc', a), at = (e, r) => { e.style.cssText = `left:${r[0].toFixed(1)}px;top:${r[1].toFixed(1)}px;width:${r[2].toFixed(1)}px;height:${r[3].toFixed(1)}px`; }; if (!s) return;
+      if (o) { at($('.im', s), o.box); at($('.im img', s), o.im); const far = $('.far img', a); if (far && wide.matches) { const r = rect(p); r[0] -= o.x + 1.5; at(far, r); } } else at($('img', s), rect(p));
+      const e = o || p; s.style.setProperty('--px', e.x.toFixed(1) + 'px'); s.style.setProperty('--py', e.y.toFixed(1) + 'px');
+      if (!wide.matches) { const c = $('figcaption', s); c.classList.toggle('lf', !o && !!D.p[ids[i]].lf || e.x + 27 + c.textContent.length * 8.1 > W - 6); }
+    });
     if (!orb) return; lay(poster, P[0]);
-    if (wide.matches) { /* flags of the first screen: two flights of steps over the castle, two flags on the street */
-      const p = P[0], h = nf[0][3], low = p.y - .083 * p.s - 10;
-      [['pastatu-breziniai', -1, 0], ['grindu-lygumas', -1, 1], ['pastatu-skenavimas', -1, 2], ['bim-modeliai', 1, 0], ['fotogrametrija', 1, 1], ['statybos-kontrole', 1, 2], ['mobilusis-skenavimas', 1, 3], ['kelio-zenklu-duomenu-baze', -1, 3]].forEach(([s, side, k]) => {
-        const [e, , fw] = nf.find(f => f[1] === s), q = toPx(p, D.need[s]), y = k === 3 ? q.y - h - Math.max(34, .05 * p.s) : low - (3 - k) * (h + 7) + 7; e.classList.toggle('lf', side < 0); e.style.cssText = `left:${(side < 0 ? q.x - fw : q.x).toFixed(1)}px;top:${y.toFixed(1)}px;--l:${(q.y - y).toFixed(1)}px`;
-      });
-    } else $$('.nf', stage).forEach(e => e.removeAttribute('style'));
+    if (wide.matches) flags(P[0]); else $$('.nf', stage).forEach(e => e.removeAttribute('style'));
     base = top; step = Math.max(250, innerHeight * .36); dwell = innerHeight * .3; orb.style.height = (H + dwell + (N - 1) * step).toFixed(0) + 'px';
   }
   const where = () => { const y = scrollY - base - dwell; return y < 0 ? 0 : Math.min(N - 1, 1 + Math.floor(y / step)); };
   function go(i) { scrollTo({ top: i ? base + dwell + (i - .5) * step : 0, behavior: 'auto' }); set(i); }
-  const near = i => { const a = arts[i]; if (a) { const m = $('.res img', a); if (m) { m.loading = 'eager'; } if (G && live) file(P[i].img).catch(() => 0); else if (i) new Image().src = P[i].img; } };
+  const near = i => { const a = arts[i]; if (a) { $$('.res img,.im img', a).forEach(m => m.loading = 'eager'); const u = P[i].img; if (!u) return; if (G && live) file(u).catch(() => 0); else if (i) new Image().src = u; } };
   function set(i) {
     if (i === cur) return; const was = cur; cur = i; arts.forEach((a, j) => a.classList.toggle('on', j === i)); stage.classList.toggle('lap', i > 0); hand = turn(0, hand); spin = 0;
     if (bar) { const s = ids[i]; $$('p a', bar).forEach(a => a.classList.toggle('at', a.dataset.go === s)); $$('li', bar).forEach(l => l.classList.toggle('at', !!$('.at', l))); }
-    if (i > 0) moves(); if (was < 0) return; setTimeout(() => { if (cur === i) { if (live) still(P[i].img); near(i + 1); } }, 130);
+    if (i > 0) moves(); if (was < 0) return; setTimeout(() => { if (cur === i) { if (live && P[i].img) still(P[i].img); near(i + 1); } }, 130);
     if (live && now) { F = { a: now, b: P[i], t: 0, dur: .85 + Math.min(.4, Math.abs(turn(now.az, P[i].az)) / 300) }; hand = 0; stage.classList.add('fly'); wake(); }
   }
   function flat() { live = 0; F = null; hand = 0; stage.classList.remove('gl', 'run', 'fly', 'turned', 'drag'); stage.classList.add('flat'); }
@@ -134,12 +157,12 @@ o=vec4(col,1.);}`;
     let side = null; const over = orb && cur === 0;
     if (!drag && hand) { /* inertia; the whole place stops at the nearest side of which there is a dense picture, then it turns back */
       if (Math.abs(spin) > 1) { hand += spin * dt; spin *= Math.exp(-dt * 2.6); let0 = t; busy = 1; }
-      else if (over && t - let0 < 3600) { const az = p.az + hand, n = D.sides.reduce((m, k) => Math.abs(turn(az, k)) < Math.abs(turn(az, m)) ? k : m), d = turn(az, n); hand += Math.abs(d) > .04 ? d * (1 - Math.exp(-dt * 6)) : d; if (Math.abs(d) <= .04) side = n; busy = 1; }
-      else if (t - let0 > 600) { hand = turn(0, hand); hand *= Math.exp(-dt * 4); if (Math.abs(hand) < .03) hand = 0; busy = 1; } else busy = 1;
+      else if (over && t - let0 < 2600) { const az = p.az + hand, n = side0(az), d = turn(az, n); hand += Math.abs(d) > .04 ? d * (1 - Math.exp(-dt * 6)) : d; if (Math.abs(d) <= .04) side = n; busy = 1; }
+      else if (over || t - let0 > 600) { hand = turn(0, hand); hand *= Math.exp(-dt * (over ? 6 : 4)); if (Math.abs(hand) < .03) hand = 0; busy = 1; } else busy = 1;
     }
     if (drag) busy = 1; stage.classList.toggle('turned', !!hand); if (hand) { p.az += hand; if (over) p.g *= clamp(1 - Math.abs(turn(0, hand)) / 7, 0, 1); }
-    const moved = !now || Math.abs(now.az - p.az) + Math.abs(now.el - p.el) + Math.abs(now.d - p.d) * .1 + Math.abs(now.s - p.s) * .01 + Math.abs(now.x - p.x) + Math.abs(now.y - p.y) > .002; now = p; if (moved) dirty = 1;
-    const T = side != null ? whole(side) : P[Math.max(0, cur)], rest = !F && !drag && !moved && (!hand || side != null);
+    const moved = !now || Math.abs(now.az - p.az) + Math.abs(now.el - p.el) + Math.abs(now.d - p.d) * .1 + Math.abs(now.s - p.s) * .01 + Math.abs(now.x - p.x) + Math.abs(now.y - p.y) > .002; now = p; if (moved) { dirty = 1; if (over && !F && wide.matches) flags(p, !!hand); }
+    const T = side != null ? whole(side) : P[Math.max(0, cur)], rest = T.img && !F && !drag && !moved && (!hand || side != null);
     if (rest) { const r = still(T.img); if (shown !== T.img && front) { dens -= dt / .16; busy = dirty = 1; } else { if (shown !== T.img) { shown = T.img; box = T.w; front = 0; dens = 1; } if (r.t && front < 1) { front = Math.min(1, front + dt / .6); busy = dirty = 1; } else if (!r.t) busy = 0; } }
     else if (front > 0) { dens -= dt / .15; busy = dirty = 1; }
     if (dens <= 0) { front = 0; dens = 1; shown = ''; dirty = 1; }
@@ -147,7 +170,7 @@ o=vec4(col,1.);}`;
     if (busy || moved) wake();
   }
   /* the points take over from the picture as soon as the first of them are here */
-  let started = 0; const start = () => { if (started || !can) return; started = 1; if (!make()) return; if (orb || !small) load(); const t0 = setInterval(() => { if (!castle[0] && !street[0]) return; clearInterval(t0); live = 1; F = null; now = null; shown = P[cur].img; box = P[cur].w; front = 1; still(shown); const w = () => { const r = tex.get(P[cur].img); if (r && r.t || !tex.size) { shown = P[cur].img; box = P[cur].w; front = 1; dens = 1; stage.classList.add('run'); dirty = 1; wake(); } else { still(P[cur].img); setTimeout(w, 60); } }; w(); }, 80); };
+  let started = 0; const start = () => { if (started || !can) return; started = 1; if (!make()) return; if (orb || !small) load(); const t0 = setInterval(() => { if (!castle[0] && !street[0]) return; clearInterval(t0); live = 1; F = null; now = null; shown = P[cur].img; box = P[cur].w; front = shown ? 1 : 0; if (shown) still(shown); const w = () => { const u = P[cur].img, r = u && tex.get(u); if (!u || r && r.t || !tex.size) { shown = u; box = P[cur].w; front = u ? 1 : 0; dens = 1; stage.classList.add('run'); dirty = 1; wake(); } else { still(P[cur].img); setTimeout(w, 60); } }; w(); }, 80); };
 
   /* ---------- hands ---------- */
   if (can) {

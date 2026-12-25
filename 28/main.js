@@ -1,6 +1,6 @@
 /* 28: the ground line of a real street runs through the page. Heights: 1000 m x 60 m, points: 25 m pieces of the scan. */
 (async () => {
-  const $ = (s, r) => [...(r || document).querySelectorAll(s)], calm = TM.calm, DIR = '../duom/linija/', root = document.documentElement;
+  const $ = (s, r) => [...(r || document).querySelectorAll(s)], calm = TM.calm, DIR = '../duom/linija/', root = document.documentElement, LOW = document.body.classList.contains('k-cat');
   const lay = () => { W = innerWidth; phone = W <= 760; m = phone ? 16 : Math.max(24, W / 60); }; let W, phone, m; lay();
 
   /* services: the section of the street and the picture come up out of the ground */
@@ -21,7 +21,7 @@
 
   /* edges of the layers move along the street together with the scroll */
   const E = $('.ed').map(el => ({ el, p: el.firstElementChild, s: +el.dataset.s })); E.forEach(o => { o.el._o = o; near.observe(o.el); });
-  const edges = force => { const vh = innerHeight; for (const o of E) if (o.vis || force) { const cap = phone ? 44 : Math.round(W * .058), y = o.el.parentNode.getBoundingClientRect().top; o.el.style.cssText = `height:${cap}px;aspect-ratio:auto`; o.el.setAttribute('viewBox', `0 0 ${W} ${cap}`); o.p.setAttribute('d', line(o.s + (vh * .7 - y) * .014, phone ? 14 : 26, cap, phone ? 4 : 6) + `V${cap + 2}H0Z`); mark(o, o.el.parentNode, -cap); }
+  const edges = force => { const vh = innerHeight; for (const o of E) if (o.vis || force) { const cap = LOW ? (phone ? 16 : 32) : phone ? 44 : Math.round(W * .058), y = o.el.parentNode.getBoundingClientRect().top; o.el.style.cssText = `height:${cap}px;aspect-ratio:auto`; o.el.setAttribute('viewBox', `0 0 ${W} ${cap}`); o.p.setAttribute('d', line(o.s + (vh * .7 - y) * .014, phone ? 14 : 26, cap, phone ? 4 : 6) + `V${cap + 2}H0Z`); mark(o, o.el.parentNode, -cap); }
     for (const o of R) if (o.vis || force) { const cap = phone ? 24 : 38, y = o.el.getBoundingClientRect().top; o.k += ((o === act ? 0 : 1) - o.k) * .2; o.svg.setAttribute('viewBox', `0 0 ${W} ${cap + 2}`); const d = line(o.s + (vh * .56 - y) * .014 * o.k, phone ? 24 : 60, cap, phone ? 5 : 9, phone ? o.c : 0); o.p[0].setAttribute('d', d + `V${cap + 3}H0Z`); o.p[1].setAttribute('d', d); if (o === act) mark(o, o.a, o.svg.getBoundingClientRect().top - y); } };
 
   /* live section */
@@ -58,13 +58,13 @@
   let hover = 0; K.forEach(o => {
     if (!o.el.classList.contains('hero') || !G) return; const st = document.createElement('div'), dm = document.createElement('div'); st.className = 'staff'; st.innerHTML = '<b></b>'; dm.className = 'dim'; dm.innerHTML = '<b></b>'; dm.hidden = true; o.el.append(st, dm); let A = null, off;
     const pt = e => { const r = o.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r]; };
-    const set = (x, y, hold) => { const p = where(o, basis(o), x), g = H(p[0], p[1]), y0 = o.el.clientHeight - m - g * m, tz = top(o, x); if (tz > g + .4 && tz < 15.5 && (hold || Math.abs(o.el.clientHeight - m - tz * m - y) < 46 || y > o.el.clientHeight - m - tz * m)) y = o.el.clientHeight - m - tz * m; const h = (y0 - y) / m; st.classList.toggle('on', h > .05 && !A); st.classList.toggle('r', x > W - 150 || (phone && x > W * .32)); st.style.left = x + 'px'; st.style.top = y + 'px'; st.style.height = Math.max(0, y0 - y) + 'px'; st.firstChild.textContent = TM.num(h, 2) + ' m'; return h; };
+    const set = (x, y, hold, tz = top(o, x)) => { const p = where(o, basis(o), x), g = H(p[0], p[1]), y0 = o.el.clientHeight - m - g * m; if (tz > g + .4 && tz < 15.5 && (hold || Math.abs(o.el.clientHeight - m - tz * m - y) < 46 || y > o.el.clientHeight - m - tz * m)) y = o.el.clientHeight - m - tz * m; const h = (y0 - y) / m; st.classList.toggle('on', h > .05 && !A); st.classList.toggle('r', x > W - 150 || (phone && x > W * .32)); st.style.left = x + 'px'; st.style.top = y + 'px'; st.style.height = Math.max(0, y0 - y) + 'px'; st.firstChild.textContent = TM.num(h, 2) + ' m'; const lim = phone ? 60 : 14; st.firstChild.style.marginTop = y < lim ? lim - y + 'px' : ''; return h; };
     const show = e => { const [x, y] = pt(e); set(x, y, e.pointerType !== 'mouse');
       if (A) { const dx = x - A[0], dy = y - A[1], L = Math.hypot(dx, dy), f = dx < 0; dm.hidden = L < 6; dm.style.left = (f ? x : A[0]) + 'px'; dm.style.top = (f ? y : A[1]) + 'px'; dm.style.width = L + 'px'; dm.style.transform = `rotate(${Math.atan2(f ? -dy : dy, Math.abs(dx))}rad)`; dm.firstChild.textContent = TM.num(L / m, 2) + ' m'; } };
     o.el.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; hover = 1; if (e.target.closest('.ctl')) st.classList.remove('on'); else show(e); });
     o.el.addEventListener('pointerleave', () => { hover = 0; A = null; dm.hidden = true; st.classList.remove('on'); });
     o.el.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (e.pointerType === 'mouse') { A = pt(e); e.preventDefault(); } else { hover = 1; show(e); clearTimeout(off); off = setTimeout(() => { hover = 0; st.classList.remove('on'); }, 3500); } });
-    o.demo = () => { if (o.done || hover) return; o.done = 1; let bx = 0, bh = 0; for (let x = W * .12; x < W * (phone ? .7 : .6); x += m * .6) { const h = top(o, x, .2); if (h > bh && h < 13) { bh = h; bx = x; } } if (!bh) return; o.hold = performance.now() + 4200; set(bx, 0, 1); setTimeout(() => { if (!hover) st.classList.remove('on'); }, 4000); };
+    o.demo = () => { if (o.done || hover) return; o.done = 1; let bx = 0, bh = 0; for (let x = W * .12; x < W * (phone ? .7 : .6); x += m * .6) { const h = top(o, x, .2), n = d => Math.abs(h - top(o, x + d * m * .6, .2)) < 1.4; if (h > bh && h < 13 && n(-1) && n(1)) { bh = h; bx = x; } } if (!bh) return; const tz = top(o, bx); if (Math.abs(tz - bh) < .3) bh = tz; o.hold = performance.now() + 4200; set(bx, 0, 1, bh); setTimeout(() => { if (!hover) st.classList.remove('on'); }, 4000); };
     addEventListener('pointerup', () => { if (A) { A = null; setTimeout(() => { if (!A) dm.hidden = true; }, 1800); } });
     $('[data-view]', o.el).forEach(x => x.addEventListener('click', () => { o.to = +x.dataset.view; $('[data-view]', o.el).forEach(y => y.setAttribute('aria-pressed', y === x)); dirty = 1; }));
   });

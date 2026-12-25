@@ -11,6 +11,19 @@
     match(hay, q) { hay = TM.norm(hay); return TM.norm(q).split(/[\s,;]+/).filter(Boolean).every(w => hay.includes(w) || (w.length > 5 && hay.includes(w.slice(0, -2))) || (w.length > 7 && hay.includes(w.slice(0, -3)))); },
     num: (v, d) => v.toFixed(d == null ? 1 : d).replace('.', ',')
   };
+  /* Reload and Back return to the same spot, also on pages that set their own height. A tab left in the background may lose its 3D picture (the phone needs
+     the memory): then the page opens itself again, at most once a minute and never while something is typed in a form. A canvas with data-own looks after itself. */
+  try {
+    const S = sessionStorage, K = 'tm-y' + location.pathname, y0 = +S[K], nav = (performance.getEntriesByType('navigation')[0] || {}).type; let held = 0, touched = 0;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { touched = 1; }, { once: true, passive: true, capture: true }));
+    if (y0 && !location.hash && (nav === 'reload' || nav === 'back_forward')) addEventListener('load', () => setTimeout(() => { if (!touched && Math.abs(scrollY - y0) > 2) scrollTo({ top: y0, behavior: 'instant' }); }, 60));
+    addEventListener('pagehide', () => { if (!held) S[K] = Math.round(scrollY); });
+    document.addEventListener('webglcontextlost', e => {
+      if (e.target.dataset.own || Date.now() - (S['tm-gl'] || 0) < 6e4) return; S[K] = Math.round(scrollY); held = 1;
+      const back = () => { if (document.hidden || $('input:not([type=range]),textarea').some(x => x.value !== x.defaultValue)) return; S['tm-gl'] = Date.now(); location.reload(); };
+      document.addEventListener('visibilitychange', back); setTimeout(back, 400);
+    }, true);
+  } catch (e) { }
   /* Search that understands a whole question: "ar grindys lygios", "kiek kainuoja namo brėžiniai". Small words are left out, Lithuanian endings are cut,
      a word has to match the beginning of a word. Returns one number per service: 0 = hide, bigger = better. */
   const STOP = new Set('ar arba kiek kaip kur kas ka ko kam kada koks kokia man mum mums jus jusu musu mano as mes yra buti reikia reiketu reikalinga reikalingas reikalingi noriu norime norim noreciau galite galima gal ir su uz prie is i ant nuo iki del apie be per tik kaina kainos kainu kainuoja kainuotu kainuos paslauga paslaugos turite turime turi jei kad'.split(' '));
@@ -35,7 +48,7 @@
   const link = e => e.querySelector('a[href]');
   $('[data-find]').forEach(inp => {
     const dl = inp.closest('dialog'), root = dl || inp.closest('main') || document, list = root.querySelector('[data-list]'), items = $('[data-list] [data-q]', root), groups = $('[data-list] [data-group]', root), none = root.querySelector('[data-none]'),
-      hay = items.map(e => e.dataset.q), names = items.map(e => { const a = link(e); return a && NAME[a.getAttribute('href')] || ''; }), cnt = !dl && inp.parentNode.querySelector('output,.cnt'), box = document.createElement('p');
+      ix = $('[data-ix]', root), ixg = $('[data-ixg]', root), hay = items.map(e => e.dataset.q), names = items.map(e => { const a = link(e); return a && NAME[a.getAttribute('href')] || ''; }), cnt = !dl && inp.parentNode.querySelector('output,.cnt'), box = document.createElement('p');
     /* a question about money gets the answer first, then the number of services found */
     box.className = 'all-r'; box.setAttribute('aria-live', 'polite'); if (dl) inp.closest('.all-find').after(box); else inp.parentNode.append(box);
     /* rows keep their place after the last fixed neighbour; the row whose name was typed comes first */
@@ -46,6 +59,7 @@
       const q = inp.value.trim(), r = q ? TM.find(q, hay, names) : hay.map(() => 0); let n = 0;
       items.forEach((li, i) => { const ok = !q || !!r[i]; li.hidden = !ok; n += ok; });
       groups.forEach(g => { g.hidden = !g.querySelector('[data-q]:not([hidden])'); }); if (none) none.hidden = n > 0;
+      ix.forEach((e, i) => { e.hidden = !!items[i] && items[i].hidden; }); ixg.forEach(g => { g.hidden = !g.querySelector('[data-ix]:not([hidden])'); }); /* an index of names above the list */
       sort(inRows, items, r); sort(inGroups, groups, groups.map(g => Math.max(0, ...items.map((e, i) => g.contains(e) ? r[i] : 0))));
       box.innerHTML = !q ? '' : (/(^| )(kain|moke)/.test(TM.norm(q)) && !root.querySelector('[data-price],.mon') ? '<a href="kainos.html" data-kaina><b>Kiek kainuoja?</b> Nuo ko priklauso kaina</a>' : '') + (n && !cnt ? `<span>Rasta: ${n}</span>` : '');
     };

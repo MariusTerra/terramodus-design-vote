@@ -12,7 +12,7 @@ h1,h2{letter-spacing:-.035em}
 .ft{background:#17120E;color:#fff;border-top:1px solid #4D443C}
 /* inner: the page also goes down, from light to dark */
 .pg .b-head{grid-column:full-start/full-end;background:#BFE0F0;padding:clamp(20px,3vw,40px) max(var(--gut),calc((100vw - var(--w))/2)) clamp(110px,13vw,190px)}.pg.g-miestams .b-head{background:#4A4F55;color:#fff}.g-miestams .btn{background:#fff;color:#10181F}.g-ataskaitos .b-head{background:#E7E5E1!important}
-.pg .b-head h1{font-size:clamp(38px,5.6vw,80px);max-width:13em}
+.pg .b-head h1{font-size:clamp(38px,5.6vw,80px);max-width:13em}main.cp .b-head,main.kn .b-head{padding-bottom:clamp(34px,4vw,56px)}
 .sp .b-img,.ap .b-img,.bp .b-img{grid-column:c-start/c-end;margin-top:calc(var(--sp)*-1 - clamp(80px,9vw,140px))}.b-img img{height:clamp(260px,38vw,520px);object-fit:cover}
 .sp .b-text{grid-column:c-start/span 6}.sp .b-gets{grid-column:span 5/c-end}.sp .b-img2{grid-column:span 5/c-end}.sp .b-uses{grid-column:c-start/span 6}.sp .b-img2{grid-row:5}.sp .b-uses{grid-row:5;align-self:end}
 .sp .b-price{grid-column:c-start/span 5}.sp .b-faq{grid-column:span 6/c-end}

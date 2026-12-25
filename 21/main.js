@@ -149,5 +149,5 @@
 document.addEventListener('click', e => { const m = document.querySelector('.mn[open]'); if (m && !m.contains(e.target)) m.open = false; });
 (function () {
   const q = document.getElementById('cq'), n = document.querySelector('.fnd'), main = document.querySelector('.cat'); if (!q || !n) return;
-  q.addEventListener('input', () => { const on = !!q.value.trim(), c = main.querySelectorAll('.jn li:not([hidden])').length; n.textContent = on && c ? `Rasta: ${c}` : ''; main.classList.toggle('seek', on); });
+  q.addEventListener('input', () => { const on = !!q.value.trim(), c = main.querySelectorAll('.four li:not([hidden])').length; n.textContent = on && c ? `Rasta: ${c}` : ''; main.classList.toggle('seek', on); });
 })();

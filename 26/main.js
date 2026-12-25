@@ -9,7 +9,7 @@ const W26={"order":["T1","T2","T3","T4","T5","T6","T7","T8","M1","M2","M3","M4",
   const sun = $$('[data-sky-set]'), onSky = [], press = () => sun.forEach(b => b.setAttribute('aria-pressed', b.dataset.skySet === root.dataset.sky));
   function setSky(s) { root.dataset.sky = s; try { sessionStorage.dangus = s; } catch (e) { } press(); onSky.forEach(f => f(s)); }
   press(); sun.forEach(b => b.addEventListener('click', () => setSky(b.dataset.skySet)));
-  const names = $$('.js-t li'); if (names.length) { const cut = () => names.forEach(l => { const r = l.firstChild.getBoundingClientRect(); l.classList.toggle('cut', r.left < 8 || r.right > innerWidth + 60); }); cut(); addEventListener('resize', cut); addEventListener('load', cut); new ResizeObserver(cut).observe($('.js-w')); }
+  const names = $$('.js-t li'); if (names.length) { const cut = () => names.forEach(l => { const r = l.firstChild.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(l.querySelector('span')); l.classList.toggle('cut', r.left < 8 || g.getBoundingClientRect().right > innerWidth - 8); }); cut(); addEventListener('resize', cut); addEventListener('load', cut); new ResizeObserver(cut).observe($('.js-w')); }
   let py = scrollY; addEventListener('scroll', () => { const y = scrollY, d = y - py; if (Math.abs(d) < 6) return; body.classList.toggle('up', d < 0 && y > 260); py = y; }, { passive: true });
   /* service page: above the line the bay is already drawn, below it is still the scan; it follows the reading or the pointer and tells the height */
   const bay = $('.bay'); if (bay) {
@@ -165,7 +165,7 @@ r=min(r,vec3(1.15));r=r/(1.+max(r-.8,0.)*.45);o=vec4(pow(r,vec3(1./2.2))*a,a);}`
       cur = clamp(m, a, z); const e = el(cur), p = clamp((e + 5) / 5, 0, 1), q = clamp(e / Math.min(9, top * .8), 0, 1), u = clamp((cur - noon) / (dn - noon), -1, 1), v = [.86 * u, .24 + .3 * q, .6], l = Math.hypot(...v);
       day = { amb: mix3('amb', p, q), sun: mix3('sun', p, q), lamp: mix1('lamp', p, q), win: mix1('win', p, q), own: q > .6 ? .75 : 0, sd: v.map(c => c / l) };
       sl.style.transform = `translate(${X(cur)}px,${y(cur)}px)`; sl.classList.toggle('low', e < -.833); sl.classList.toggle('lf', X(cur) > w - 190); tag.textContent = told ? hm(cur) : (live ? hm(nw) + ' – ' : '') + 'patraukite saulę'; sl.setAttribute('aria-valuemin', 0); sl.setAttribute('aria-valuemax', Math.round(z - a)); sl.setAttribute('aria-valuenow', Math.round(cur - a)); sl.setAttribute('aria-valuetext', hm(cur));
-      $$('span', sk).forEach(x => { const d = parseFloat(x.style.left) - X(cur); x.classList.toggle('no', d > -44 && d < 104); });
+      $$('span', sk).forEach(x => { const d = parseFloat(x.style.left) - X(cur); x.classList.toggle('no', X(cur) > w - 190 ? d > -210 && d < 44 : d > -44 && d < 104); });
       const s = own(cur); if (sky && s !== root.dataset.sky) { const f = place2; place2 = () => { }; setSky(s); place2 = f; } kick();
     }
     function fit() {
