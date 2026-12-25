@@ -18,7 +18,7 @@ h1,h2{letter-spacing:-.012em}
 .fy{background:var(--acc);padding:var(--sp) 0}.fy .btn{background:#1B1E21;color:#fff}.fy .tm-form .ok{border-color:#1B1E21}
 /* inner: picture from edge to edge, title plate standing on it */
 .sp .b-img,.ap .b-img,.bp .b-img{grid-column:full-start/full-end;grid-row:1}.b-img img{height:clamp(320px,46vw,640px);object-fit:cover}.b-img figcaption{position:absolute;right:var(--gut);margin-top:8px}
-.sp .b-head,.ap .b-head,.bp .b-head{grid-column:c-start/span 7;grid-row:2;background:#1B1E21;color:#fff;padding:28px 34px 34px;margin-top:calc(var(--sp)*-1 - 190px);position:relative;z-index:2}.b-head .tel{color:#fff}
+.sp .b-head,.ap .b-head,.bp .b-head{grid-column:c-start/span 7;grid-row:2;background:#1B1E21;color:#fff;padding:28px 34px 34px;margin-top:calc(var(--sp)*-1 - 190px);position:relative;z-index:2}.sp .b-head .tel,.ap .b-head .tel,.bp .b-head .tel{color:#fff}
 .sp .b-head h1,.ap .b-head h1{font-size:clamp(32px,3.9vw,54px)}
 .sp .b-facts{grid-column:c-start/c-end}.b-facts div,.facts div{border-top:4px solid var(--acc)}
 .sp .b-text{grid-column:c-start/span 7}.sp .b-uses{grid-column:span 4/c-end;grid-row:4}.sp .b-text{grid-row:4}
