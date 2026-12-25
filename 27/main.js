@@ -69,6 +69,29 @@
     im = im || new Image(); im.alt = ''; im.className = 'co-i'; im.src = a.href; im.style.objectPosition = getComputedStyle(a.parentNode.querySelector('img')).objectPosition; im.decode().catch(() => 0).then(() => { a.before(im); a.textContent = 'Vienu rašalu'; });
   }); });
 
+  /* the sheet under the pointer is printed once more, in its real colours */
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) $('.im img[data-c],.nx-i img[data-c]').forEach(i => {
+    const b = i.closest('article,.nx-n'); let c = null, over = 0;
+    b.addEventListener('pointerleave', () => { over = 0; b.classList.remove('co-on'); });
+    b.addEventListener('pointerenter', () => {
+      over = 1; if (c) return c.isConnected && b.classList.add('co-on');
+      c = new Image(); c.alt = ''; c.className = 'co-h'; c.src = i.clientWidth * devicePixelRatio > 760 ? i.dataset.c : i.dataset.c.replace('.webp', '-s.webp'); c.style.objectPosition = getComputedStyle(i).objectPosition;
+      c.decode().then(() => { (i.closest('picture') || i).after(c); c.offsetWidth; if (over) b.classList.add('co-on'); }, () => 0);
+    });
+  });
+  /* a sent enquiry comes out of the plotter as a ticket: what was written and what happens next */
+  $('[data-ticket]').forEach(t => {
+    const f = t.parentNode.querySelector('[data-form]'), h = t.parentNode.querySelector('h2'), swap = on => { f.hidden = h.hidden = on; t.hidden = !on; };
+    f.addEventListener('submit', () => {
+      if (!f.querySelector('.btn').disabled) return; const e = f.elements, s = e.paslauga;
+      const v = { paslauga: s.value ? s.selectedOptions[0].textContent : 'Patarsime, ko reikia', vieta: e.vieta.value.trim(), kontaktas: e.kontaktas.value.trim() };
+      $('[data-t]', t).forEach(d => { d.textContent = v[d.dataset.t]; d.parentNode.hidden = !v[d.dataset.t]; }); swap(true); t.focus({ preventScroll: true }); if (t.getBoundingClientRect().top < 60) t.scrollIntoView({ block: 'center' });
+    });
+    t.querySelector('[data-again-ask]').addEventListener('click', () => { f.reset(); f.querySelector('.btn').disabled = false; swap(false); f.elements.vieta.focus(); });
+  });
+  /* a table of an article: on a phone every cell carries the name of its column */
+  $('.ra-t table').forEach(t => { const h = $('thead tr > *', t).map(e => e.textContent.trim()); if (h.length) $('tbody tr', t).forEach(r => [...r.children].forEach((c, i) => { if (c.tagName === 'TD') c.dataset.l = h[i] || ''; })); });
+
   /* the header goes away while the paper runs down and is back as soon as the visitor scrolls up */
   const hd = document.querySelector('.hd'); let hy = scrollY;
   addEventListener('scroll', () => { const y = scrollY, d = y - hy, on = y > hd.offsetHeight + 60; hd.classList.toggle('on', on); if (!on) hd.classList.remove('off'); else if (Math.abs(d) > 5) hd.classList.toggle('off', d > 0 && !hd.contains(document.activeElement)); if (Math.abs(d) > 5 || !on) hy = y; }, { passive: true });

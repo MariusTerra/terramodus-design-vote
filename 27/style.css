@@ -318,6 +318,40 @@ html:has(.d27){scroll-padding:64px 0 72px}
 @media(max-width:380px){.ax{--u:.46mm}.ax .dm{font-size:21px}.sm-q{font-stretch:88%}.t0 .t0-l{font-size:15.3px;letter-spacing:-.005em}.d27 .sh h1,.d27 .hb h1{font-size:33px}.cr{font-size:14px;padding-right:6px}.ln{white-space:nowrap;padding-left:9px;padding-right:9px}.d27 .kf-s{--m:600!important}.kf-d:not(.kf-t) .dm{width:76.8mm!important}}
 @media(max-width:760px) and (max-height:700px){.ha-i{height:92px}.dr-hz,.dr-2,.dr-mp,.po.dr{height:150px}.dr-pl .sp,.dr-tk .sp{--m:400}.dr .sp-d em{display:none}}
 
+/* ---------------- what the real site needs besides sheets: ticket of a sent enquiry, advice, articles, legal links */
+.d27 .rq .nt2{padding:0 20px 14px;margin-top:-8px}.d27 .rq .ok{display:none!important}
+.tk{outline:0;padding-bottom:20px}.tk-h{background:var(--i);color:#fff;font-size:clamp(34px,4.4cqw,64px);font-weight:800;font-stretch:75%;line-height:.98;letter-spacing:-.015em;padding:18px 20px 17px}.js .tk:not([hidden]){animation:in .9s cubic-bezier(.45,0,.4,1) both}
+.tk dl div{display:grid;grid-template-columns:128px minmax(0,1fr);border-bottom:1px solid var(--i)}.tk dt{padding:14px 8px 12px 20px}.tk dd{border-left:1px solid var(--i);padding:10px 20px 11px 16px;font-size:20px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.tk p+p,.tk dl+p{padding:14px 20px 0}.tk-d{font-weight:700}
+.tk .pb{border:2px solid var(--i);margin:18px 20px 0;min-height:52px;padding:0 22px;font-weight:700}.tk .pb:hover{background:var(--i);color:#fff}
+.ft-k{display:flex;flex-wrap:wrap;gap:2px 28px;margin-top:26px;border-top:1px solid var(--i);padding-top:10px;font-size:15px}.ft-k a{display:inline-block;padding:5px 0}.ft-s .ft-b{margin-top:2px;border-top:0;padding-top:4px}
+.kn-c dd a{display:inline-block;font-weight:500;margin-left:10px;padding:2px 0}
+.h-m{font-size:clamp(40px,6cqw,96px)}.tp{margin-top:18px}.tp a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 20px;border:2px solid var(--i);padding:13px 16px 14px;text-decoration:none}.tp b{font-size:20px;line-height:1.2}.tp span{font-size:15px}.tp a:hover,.tp a:focus-visible{background:var(--i);color:#fff}
+.zo-k p a+a{margin-left:22px}
+/* rows of advice */
+.ad a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:34px;align-items:center;min-height:92px;padding:14px 24px;border-top:1px solid var(--i);text-decoration:none}.ad b{font-size:clamp(26px,2.9cqw,46px);font-weight:800;font-stretch:75%;letter-spacing:-.01em;line-height:1}.ad span{font-size:18px;line-height:1.35}.ad a:hover,.ad a:focus-visible{background:var(--i);color:#fff}.d27 .ad a:focus-visible{outline-offset:-3px}
+.ad-l{padding:18px 24px 20px}.rl .ad{margin-top:18px;border:2px solid var(--i)}.rl .ad li:first-child a{border-top:0}
+/* an article: headline, list of its parts, text of a comfortable width */
+.ra-h{padding:12px 24px 24px}.ra-h .cr{padding:0 0 8px}.d27 .ra h1{font-size:clamp(40px,6.6cqw,122px);line-height:.93;letter-spacing:-.02em;text-wrap:balance}.ra-h .big{max-width:56ch;margin-top:16px}
+.ra-b{border-top:2px solid var(--i);display:grid;grid-template-columns:minmax(230px,.4fr) minmax(0,1fr)}.ra-n{border-right:1px solid var(--i);padding:24px}.ra-n h2{font-size:26px;margin-bottom:12px}.ra-n ol{border-bottom:1px solid var(--i)}.ra-n a{display:block;border-top:1px solid var(--i);padding:9px 0 10px;font-weight:600;line-height:1.25;text-decoration:none}.ra-n a:hover{text-decoration:underline}
+@media(min-width:1181px){.ra-n>div{position:sticky;top:72px}}
+.ra-t{padding:24px 40px 40px;font-size:19px;line-height:1.55}.ra-t>*{max-width:70ch}.ra-t>*+*{margin-top:15px}.ra-t>h2{font-size:clamp(29px,2.9cqw,46px);margin-top:40px;scroll-margin-top:70px}.ra-t>:first-child{margin-top:0}.ra-t h3{font-size:25px;margin-top:28px}.ra-t h2+*,.ra-t h3+*{margin-top:12px}
+.ra-t ul:not(.fx) li,.ra-t ol li{position:relative;padding-left:30px}.ra-t ul:not(.fx) li+li,.ra-t ol li+li{margin-top:9px}.ra-t ul:not(.fx) li::before{content:"";position:absolute;left:0;top:.74em;width:16px;border-top:2px solid var(--i)}.ra-t ol{counter-reset:o}.ra-t ol li::before{counter-increment:o;content:counter(o);position:absolute;left:0;top:-.04em;font-weight:800;font-stretch:75%;font-size:1.2em}
+.ra-t .tw{max-width:none;overflow-x:auto}.ra-t table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.35}.ra-t td,.ra-t th{border:1px solid var(--i);padding:12px 14px;text-align:left;vertical-align:top;font-weight:400}.ra-t thead th{background:var(--i);color:#fff;font-size:24px;font-weight:800;font-stretch:75%;line-height:1.05}.ra-t thead td{border-top-color:transparent;border-left-color:transparent}.ra-t tbody th{font-weight:700}
+.ra-t .tl-f{max-width:560px;border:2px solid var(--i);margin:24px 0}.ra-t .fx{border-left:0}
+/* the sheet under the pointer is printed once more, in its real colours */
+.d27 .co-h{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(0 100% 0 0);transition:clip-path .55s cubic-bezier(.45,0,.4,1)}.d27 .co-on .co-h{clip-path:inset(0)}
+@media(max-width:1180px){.ra-b{display:block}.ra-n{border-right:0;border-bottom:1px solid var(--i)}.ra-t{padding:24px 24px 34px}}
+@media(max-width:760px){
+.d27 .rq .nt2{padding:0 20px 12px}.tk dl div{grid-template-columns:104px minmax(0,1fr)}.tk dt{padding:12px 6px 10px 14px}.tk dd{padding:9px 14px 10px 12px;font-size:18px}.tk-h{padding:14px 14px 13px}.tk p+p,.tk dl+p{padding:12px 14px 0}.tk .pb{margin:14px 14px 0;width:calc(100% - 28px)}
+.ft-k{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.ft-k a{padding:10px 0}.h-m{font-size:13cqw}.zo-k p a+a{display:block;margin:10px 0 0}.zo-k p .btn+a{padding:8px 0}.kn-c dd a{display:block;margin:4px 0 0;padding:4px 0}
+.ad a{display:block;padding:13px 12px 15px}.ad b{display:block;font-size:27px;margin-bottom:6px}.ad span{font-size:16.5px;display:block}.ad-l{padding:14px 12px 16px}.rl .ad{margin-top:14px}
+.ra-h{padding:4px 12px 16px}.d27 .ra h1{font-size:41px}.ra-h .big{margin-top:10px}.ra-n{padding:14px 12px 16px}.ra-t{padding:18px 12px 26px;font-size:17.5px}.ra-t>h2{font-size:32px;margin-top:32px}.ra-t .tl-f{margin:20px 0}
+.js .ra-t .tw{overflow:visible}.js .ra-t thead{display:none}.js .ra-t table,.js .ra-t tbody,.js .ra-t tr,.js .ra-t tbody th,.js .ra-t tbody td{display:block}.js .ra-t tbody th{border:0;padding:12px 0 6px;font-size:25px;font-weight:800;font-stretch:75%;line-height:1.05}.js .ra-t tbody td{border:solid var(--i);border-width:1px 0 0;padding:8px 0 9px;display:grid;grid-template-columns:122px minmax(0,1fr);gap:8px}.js .ra-t tbody td::before{content:attr(data-l);font-weight:700}.js .ra-t tbody tr{border-top:2px solid var(--i);padding-bottom:6px}
+}
+
+/* a phone held sideways: the headline stands beside a small facade */
+@media(min-width:761px) and (max-width:1000px) and (max-height:500px){.t0{--m:500;grid-template:"f h" auto "f l" minmax(0,1fr) "n n" auto "q q" auto/auto minmax(0,1fr)}.t0-f{padding:8px 20px 0 16px}.t0-f>.ms{display:none}.t0 .fit{font-size:39px;white-space:normal;text-indent:0;line-height:.96;padding:12px 16px 4px 0}.t0 .t0-l{font-size:16px;padding:0 16px 8px 0}.t0 .sp-d em{display:none}}
+
 /* one clean A4 sheet per service: 20 mm filing margin on the left, 10 mm elsewhere */
 @media print{
 @page{size:A4;margin:0}
