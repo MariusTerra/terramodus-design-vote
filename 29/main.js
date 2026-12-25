@@ -177,7 +177,7 @@
   /* ---- the floor: heights in true millimetres, a straightedge of 2 m rests on its two highest points */
   $('.ex-grindys').forEach(fig => near(fig, async () => {
     const d = await fetch('../duom/d29/grindys.json').then(r => r.json()), box = fig.querySelector('.fl'), cv = box.querySelector('canvas'), rod = box.querySelector('.rod'), out = box.querySelector('.gap'), m = d.m, at = x => { const i = clamp(x / .05 - .5, 0, m.length - 1), a = i | 0; return lerp(m[a], m[Math.min(a + 1, m.length - 1)], i - a); };
-    let s, W, H, y0, a = 6.1, off = 0, slide = phone; // s = pixels in a metre of length, y0 = the level line, a = where the straightedge begins (m), off = the metre at the left edge, slide = the floor is longer than the strip and moves under the straightedge
+    let s, W, H, y0, a = 6.1, off = 0, mode = 0; // s = pixels in a metre of length, y0 = the level line, a = where the straightedge begins (m), off = the metre at the left edge; mode 0: the strip holds the whole floor, 1: a part of it, which slides along while the straightedge follows the pointer, 2 (phone): a finger moves the floor under the straightedge
     const len = d.len, Y = v => y0 - v * mm;
     const rest = a => { // where does it rest: the upper hull over its middle
       const q = Array.from({ length: 41 }, (_, i) => [i * .05, at(a + i * .05)]); let best = null, g = 0;
@@ -186,7 +186,7 @@
     };
     for (let i = 0, m = 0; i < len - 3; i += .2) { const g = rest(i + .5).g; if (g > m) { m = g; a = i + .5; } } // begins at the widest gap
     const put = v => {
-      a = clamp(v, 0, len - 2); off = slide ? phone ? a + 1 - W / s / 2 : clamp(a + 1 - W / s / 2, 0, len - W / s) : 0; const best = rest(a), g = best.g;
+      a = clamp(v, 0, len - 2); off = mode === 2 ? clamp(a + 1 - W / s / 2, -.4, len - W / s + .4) : mode ? a * (1 - (W / s - 2) / (len - 2)) : 0; const best = rest(a), g = best.g;
       const l = best.v - best.n, rr = best.v + best.n; rod.style.left = (a - off) * s + 'px'; rod.style.top = Y(l) + 'px'; rod.style.transform = `rotate(${Math.atan2(-(rr - l) * mm, 2 * s)}rad)`; rod.setAttribute('aria-valuenow', Math.round(a / (len - 2) * 100)); rod.setAttribute('aria-valuetext', `tarpas ${num(g)} mm`);
       out.innerHTML = `tarpas ${num(g)} mm<small>po 2 m liniuote</small>`; out.style.left = clamp((a - off + 1) * s, 84, W - 84) + 'px'; out.style.top = Y(Math.max(l, rr)) - 9 * mm - 10 + 'px';
       paint(a - off, best);
@@ -197,16 +197,17 @@
       x.fillStyle = INK; x.beginPath(); x.moveTo(-off * s, H); for (let i = -1; i <= m.length; i++) x.lineTo((i * .05 + .025 - off) * s, i < 0 || i === m.length ? H : Y(m[i])); x.fill();
       x.fillStyle = 'rgb(' + G + ')'; x.beginPath(); for (let i = 0; i < d.x.length; i++) { const u = (d.x[i] / 100 - off) * s; if (u < 0) continue; if (u > W) break; if (u > a * s && u < (a + 2) * s && d.y[i] / 10 > at(d.x[i] / 100) - 1) continue; x.rect(u, Y(d.y[i] / 10) - .5, 1.6, 1.6); } x.fill();
     };
-    const size = () => { W = box.clientWidth; H = box.clientHeight; s = 1000 / 50 * mm; y0 = H - Math.max(19 * mm, H > 70 * mm ? H * .4 : 0); slide = phone || W < len * s - 8; put(a); };
+    const size = () => { W = box.clientWidth; H = box.clientHeight; s = 1000 / 50 * mm; y0 = H - Math.max(19 * mm, H > 70 * mm ? H * .4 : 0); mode = W > len * s - 8 ? 0 : innerWidth > 760 ? 1 : 2; put(a); };
+    const follow = e => { const v = (e.clientX - box.getBoundingClientRect().left) / s - 1; put(mode ? v / (W / s - 2) * (len - 2) : v); };
     let on = null; // a computer moves the straightedge, a finger moves the floor under it
-    box.addEventListener('pointerdown', e => { on = [e.clientX, a]; box.setPointerCapture(e.pointerId); if (!slide) put((e.clientX - box.getBoundingClientRect().left) / s - 1); });
-    box.addEventListener('pointermove', e => { if (on) put(slide ? on[1] - (e.clientX - on[0]) / s : (e.clientX - box.getBoundingClientRect().left) / s - 1); }); ['pointerup', 'pointercancel'].forEach(n => box.addEventListener(n, () => { on = null; }));
+    box.addEventListener('pointerdown', e => { on = [e.clientX, a]; box.setPointerCapture(e.pointerId); if (mode < 2) follow(e); });
+    box.addEventListener('pointermove', e => { if (on) mode === 2 ? put(on[1] - (e.clientX - on[0]) / s) : follow(e); }); ['pointerup', 'pointercancel'].forEach(n => box.addEventListener(n, () => { on = null; }));
     rod.addEventListener('keydown', e => { const n = { ArrowRight: .1, ArrowLeft: -.1 }[e.key]; if (n) { e.preventDefault(); put(a + n); } });
     new ResizeObserver(size).observe(box); subs.push(() => requestAnimationFrame(size));
   }));
 
   /* ---- on a computer there is room for the price factors of all groups; on a phone the services in the footer are folded */
-  if (innerWidth > 1000) $('.tb details').forEach(e => { e.open = true; }); $('.ft-g details').forEach(e => { e.open = innerWidth > 760; });
+  if (innerWidth > 1000) $('.tb details').forEach(e => { e.open = true; }); $('.ft-g details').forEach(e => { const wide = innerWidth > 760; e.open = wide; e.firstElementChild.tabIndex = wide ? -1 : 0; }); // wide screens: plain headings, always open
 
   /* ---- a chosen accuracy goes into the enquiry */
   D.addEventListener('click', e => {

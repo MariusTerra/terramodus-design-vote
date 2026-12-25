@@ -146,43 +146,50 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
 })();
 
 /* ---------- the stage: the text stands still beside the room (above it on a phone), the room walks from wall to wall ---------- */
-(function () {
+/* what stands at the middle of the screen (the walls count only in the calm version: in the room they lie on one another), and a way to bring it back there after the page has been laid out anew */
+const part24 = walls => { const y = innerHeight * .45; for (const e of document.querySelectorAll((walls ? '.walk .wall,' : '') + 'main>:not(.walk),footer')) { const r = e.getBoundingClientRect(); if (r.height && r.top <= y && r.bottom > y) return [e, (y - r.top) / r.height, scrollY]; } return null; };
+const keep24 = at => { if (!at) return; const r = at[0].getBoundingClientRect(); scrollTo({ top: at[2] < 40 ? 0 : scrollY + r.top + at[1] * r.height - innerHeight * .45, behavior: 'instant' }); };
+function stage24() {
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const { Room, POS, mat, toScreen, wrap, sm, NC, NONE, PTS, FAR, ph, RAD, TAU, PI } = TM24, { clamp, lerp } = TM, root = document.documentElement;
   const stage = $('.stage'); if (!stage || !root.classList.contains('live')) return;
   const cv = $('canvas', stage), R = Room(cv); if (!R) { root.classList.remove('live'); root.classList.add('no-gl'); return; }
   const walk = stage.closest('.walk'), els = $$('.wall', stage), last = els.length - 1, now = () => performance.now(), slim = matchMedia('(max-width:1000px),(orientation:portrait)');
   const beam = $('.beam', stage), edge = $('.edge', stage), spot = $('.spot', stage), svg = $('.dims', stage), back = $('.back', stage), look = $('.look', stage), look0 = look ? look.innerHTML : '', look1 = look0.replace(/<i>.*?<\/i>/, ''), nx = $('[data-next]', stage), me = $('.me', stage), links = $$('[data-go]');
-  let W = 1, H = 1, q = 0, vel = 0, auto = 0, off = 0, offV = 0, dirty = 3, on = true, raf = 0, lt = 0, first = true, idleAt = 0, home = false, drag = null, mpos = null, lastAz = null, pts = [], C = null, aim = 0, shown = -1, own = -1; /* own: the wall where the visitor is measuring */
+  let W = 1, H = 1, q = 0, vel = 0, auto = 0, off = 0, offV = 0, dirty = 3, on = true, raf = 0, lt = 0, first = true, idleAt = 0, home = false, drag = null, mpos = null, lastAz = null, pts = [], C = null, aim = 0, shown = -1, own = -1, low = 1, flat = false; /* flat: the room is put away; own: the wall where the visitor is measuring; low: the upper edge of the black strip */
 
   /* a station = a text and a place in the rooms: panorama, azimuth, wall plane, zone on the wall (left, right, bottom, top), smallest scale in px/m, hang (0 top … 1 bottom), side */
   const read = () => els.map(el => {
     const d = el.dataset, v = (slim.matches && d.p || d.d).split(',').map(Number), fig = $('.mural', el), nar = (a, b) => (slim.matches && a != null ? a : b || '');
-    return { el, fig, list: !!fig && fig.matches('.list'), link: fig && $('.hp', fig), pic: fig && !fig.matches('.win,.list') && $('img', fig), from: +d.from || -1, tol: +d.tol || 0, name: d.n || '', cap: d.cap || '', hang: d.hang && d.hang.split(',').map(Number), k: v[0], b: v[1], w: v[2], z: v.slice(3, 7), s0: v[7] || 100, ay: v[8] || 0, ax: v[9] == null ? .5 : v[9], way: nar(d.wayp, d.way).split(',').filter(Boolean).map(Number), dims: nar(d.dimp, d.dims).split(';').filter(t => /\d/.test(t)).map(t => t.split(',').map(Number)) };
+    return { el, fig, link: fig && $('.hp', fig), pic: fig && !fig.matches('.win') && $('img', fig), from: +d.from || -1, to: +d.to || 99, tol: +d.tol || 0, name: d.n || '', cap: d.cap || '', hang: d.hang && d.hang.split(',').map(Number), k: v[0], b: v[1], w: v[2], z: v.slice(3, 7), s0: v[7] || 100, ay: v[8] || 0, ax: v[9] == null ? .5 : v[9], way: nar(d.wayp, d.way).split(',').filter(Boolean).map(Number), dims: nar(d.dimp, d.dims).split(';').filter(t => /\d/.test(t)).map(t => t.split(',').map(Number)) };
   });
   let ST = read(), wasSlim = slim.matches;
   const here = () => ST[clamp(Math.round(q), 0, last)], box = el => { let x = 0, y = 0, e = el; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y, el.offsetWidth, el.offsetHeight]; };
 
   function layout() {
-    if (wasSlim !== slim.matches) { wasSlim = slim.matches; ST = read(); }
-    R.size(); W = R.w; H = R.h; if (W < 2 || H < 2) return;
+    ST.forEach(s => { if (s.want) show(s, null); }); // a new window size: every wall shows its own picture again, and its caption and address say so
+    const fresh = wasSlim !== slim.matches; if (fresh) { wasSlim = slim.matches; ST = read().map((s, i) => Object.assign(s, { near: ST[i].near, sheet: ST[i].sheet })); } // the pictures already on the walls move along
+    if (flat) return; R.size(); W = R.w; H = R.h; if (W < 2 || H < 2) return; { const b = $('.hud', stage); low = b && b.offsetHeight ? Math.min(H, box(b)[1]) : H - (walk && $('.bar') ? $('.bar').offsetHeight : 0); } // small phones have no strip: the bar covers the foot of the room
+   
     ST.forEach(s => {
       /* the scale follows the block that has its place on the wall: the picture, the list or the empty window; without one, the whole text */
       const pic = s.fig && s.fig.offsetWidth > 0, ref = pic ? s.pic || s.fig : slim.matches && $('.c-top', s.el), [x, y, w, h] = box(ref || s.el), o = POS[s.k], al = s.b % 180 ? 1 : 0, [a0, a1, z0, z1] = s.z, sg = Math.sign(a1 - a0), zw = Math.abs(a1 - a0), zh = z1 - z0, d = Math.abs(s.w - o[1 - al]);
       const sc = Math.max(w / zw, h / zh, s.s0), zt = z1 - Math.max(0, zh - h / sc) * s.ay, al0 = a0 + sg * Math.max(0, zw - w / sc) * s.ax, yaw = s.b * RAD;
       s.sc = sc; s.at = [x, y]; s.p0 = al ? [s.w, al0, zt] : [al0, s.w, zt]; s.r = [Math.cos(yaw), -Math.sin(yaw)]; s.rect = [al0, al0 + sg * w / sc, zt - h / sc, zt]; if (!pic) s.fit = null;
       /* the border between the text and the room */
-      let bd = 0; if (s.fig) { const t = box(s.fig.previousElementSibling); bd = slim.matches ? pic ? s.list ? y + h : (t[1] + t[3] + y) / 2 : t[1] + t[3] + 8 : t[0] + t[2] * 1.0735; }
+      if (s.fig) s.fig.style.setProperty('--cut', slim.matches && pic ? Math.max(0, Math.round(y + h - low + 9)) + 'px' : '0px'); // what the strip hides of the poster: its label stands above that
+      let bd = 0; if (s.fig) { const t = box(s.fig.previousElementSibling); bd = slim.matches ? pic ? (t[1] + t[3] + y) / 2 : t[1] + t[3] + 8 : t[0] + t[2] * 1.0735; }
       s.cam = { e: o.slice(), yaw, f: sc * d, cx: x - (al0 - o[al]) * sg * sc, cy: y + (zt - o[2]) * sc, bd };
       if (pic) hang(s, al ? 0 : 1);
     });
-    R.lid = slim.matches; legs(); scrollMap(); dirty = 3;
+    if (fresh) { undim(d => d.st != null); if (stage.classList.contains('done')) dimsFor(clamp(Math.round(q), 0, last)); } // the sample dimension of this screen
+    R.lid = slim.matches; legs(); scrollMap(); dirty = 3; if (look0 !== look1) caption(here());
   }
 
   /* the picture of a wall: an ordinary <img> for reading and for the calm version; in the room it is painted on the scanned wall, behind the furniture */
   function hang(s, axis) {
     s.axis = axis; const im = s.pic; if (!im || !s.near) return; const put = () => {
-      const c = getComputedStyle(im), A = im.offsetWidth / im.offsetHeight; if (!A) return;
+      const c = getComputedStyle(im), A = im.offsetWidth / im.offsetHeight; if (!A || !ST.includes(s)) return;
       s.sheet = s.sheet || paintable(s, im, s.fig.matches('.ink')); Object.assign(s.sheet, { axis, w: s.w, r: s.rect, uv: crop(im, A, c.objectFit === 'cover' ? c.objectPosition : '') }); s.el.classList.add('painted'); dirty = 3; kick(); };
     if (s.sheet) put(); else if (im.complete && im.naturalWidth) put(); else if (!s.wait) { s.wait = true; im.loading = 'eager'; im.addEventListener('load', put, { once: true }); }
   }
@@ -200,16 +207,20 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
   }
   function lead(s, a, r) { // where a press on the picture leads
     let l = s.link; if (!l) { if (!a) return; l = s.link = s.fig.appendChild(document.createElement('a')); l.className = 'hp'; l.draggable = false; l.append(document.createElement('span')); }
-    const t = $('span', l), [x0, , , y1] = s.rect, k = s.sc; if (!s.base) s.base = [l.getAttribute('href'), t.textContent];
-    l.hidden = !a && !s.base[0]; if (!l.hidden) l.href = a ? a.getAttribute('href') : s.base[0]; t.textContent = a ? $('b', a).textContent : s.base[1];
+    const t = $('span', l), [x0, , , y1] = s.rect, k = s.sc, own = l.own || (l.own = [l.getAttribute('href'), t.textContent]); // the wall's own address and name
+    l.hidden = !a && !own[0]; if (!l.hidden) l.href = a ? a.getAttribute('href') : own[0]; t.textContent = a ? $('b', a).textContent : own[1];
     l.style.cssText = r ? `left:${Math.abs(r[0] - x0) * k}px;top:${(y1 - r[3]) * k}px;width:${Math.abs(r[1] - r[0]) * k}px;height:${(r[3] - r[2]) * k}px;right:auto;bottom:auto` : '';
   }
   els.forEach((el, i) => $$('.tb a[data-im]', el).forEach(a => ['pointerenter', 'focus'].forEach(n => a.addEventListener(n, e => { if (e.pointerType !== 'touch' && !slim.matches) show(ST[i], a); }))));
-  function caption(s, t) { if (!look || s !== here()) return; t = t || s.cap; look.innerHTML = t ? `<b>Ant sienos:</b> ${t}` : s === ST[0] ? look0 : look1; }
+  function caption(s, t) { if (!look || s !== here()) return; t = t || s.cap; const x = !t && s === ST[0] && look0 !== look1 && eg(s); look.innerHTML = t ? `<b>Ant sienos:</b> ${t}` : x ? look0.replace(/(<i>, pavyzdžiui, ).*?(,<\/i>)/, `$1${x[0]}$2`) : look1; }
+  /* the example names a thing whose two ends are in view: the radiator, else the framed picture beside it */
+  const EG = [['lango kraštus', [-3.862, -9.1, 1.92], [-4.868, -9.1, 1.92]], ['radiatoriaus galus', [-1.2, -4.5, .5], [-1.2, -5.79, .5]], ['paveikslo viršų ir apačią', [-1.357, -7.31, 2.386], [-1.357, -7.31, 1.827]]];
+  const eg = s => { const r = stage.getBoundingClientRect(); return EG.find(e => e.slice(1).every(p => { const a = toScreen(s.cam, p); if (!a || a[1] < (slim.matches ? s.cam.bd : 0) + 12 || a[1] > low - 16 || a[0] < (slim.matches ? 0 : s.cam.bd) || a[0] > W - 8) return false; const h = document.elementFromPoint(r.left + a[0], r.top + a[1]); return !h || !h.closest('a,button,.sheet,.list,.tb'); })); };
+  const share = s => (s.from < 0 ? 1 : sm(s.from, s.from + .2, q)) * (1 - sm(s.to - .2, s.to, q)); // two pictures on one real wall take turns
   function sheets(dt) { // which pictures are up, and how much of them
     let busy = false; const ease = (t, to) => { if (Math.abs(t.k - to) < .004) { t.k = to; return; } t.k += (to - t.k) * (1 - Math.exp(-dt * 14)); busy = true; };
-    ST.forEach(s => { if (!s.sheet) return; ease(s.sheet, s.alt ? 0 : 1); s.sheet.a = s.fig.offsetWidth ? s.sheet.k * (s.from < 0 ? 1 : sm(s.from, s.from + .2, q)) : 0; });
-    Object.values(PIC).forEach(t => { if (!t.st) return; ease(t, t.st.alt === t ? 1 : 0); t.a = t.k; }); return busy;
+    ST.forEach(s => { if (!s.sheet) return; ease(s.sheet, s.alt ? 0 : 1); s.sheet.a = s.fig.offsetWidth ? s.sheet.k * share(s) : 0; });
+    Object.values(PIC).forEach(t => { if (!t.st) return; ease(t, t.st.alt === t ? 1 : 0); t.a = t.k * share(t.st); }); return busy;
   }
 
   /* ---------- walking legs ---------- */
@@ -249,6 +260,7 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
   }
   const cut = () => stage.style.setProperty('--cut', Math.max(0, top0 - scrollY) + 'px');
   const qOf = y => { y -= top0; for (let i = 0; i <= last; i++) { const s = SEG[i]; if (y <= s.y1) return i; const n = SEG[i + 1]; if (!n) return last; if (y < n.y0) return i + (y - s.y1) / (n.y0 - s.y1); } return last; };
+  const under = () => walk && SEG.length && scrollY >= top0 + SEG[last].y1 + H * .4; // the visitor has gone on to the form
   const yOf = i => Math.round(top0 + (i ? SEG[i].y0 + (SEG[i].y1 - SEG[i].y0) * .3 : 0));
   function go(i) { if (!walk) return; i = clamp(i, 0, last); if (Math.abs(q - i) > 2.2) { q = i + (q > i ? .42 : -.42); vel = off = 0; cv.animate([{ opacity: 0 }, { opacity: 1 }], 420); } scrollTo({ top: yOf(i), behavior: 'instant' }); aim = i; auto = 1; kick(); }
 
@@ -275,10 +287,17 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
   function settled() { stage.classList.add('done'); dimsFor(clamp(Math.round(q), 0, last)); }
 
   /* ---------- true distances ---------- */
+  /* walls and window panes of the rooms (u, v, u, v…). The laser goes through glass and bounces off black lacquer: a point behind the wall is not in the room, so it is put back on the pane, or on the front of the piano and of the toaster */
+  const WALLS = [[-1, -1.35, -1, -7.32, -2.33, -7.32, -2.38, -7.9, -3.17, -8.99, -3.4, -9.1, -5, -9.1, -5.4, -8.9, -5.75, -8.75, -6.05, -8.45, -6.35, -7.88, -6.45, -7.33, -7.76, -7.33, -7.76, -6.3, -7.96, -6.2, -7.96, -4.42, -7.76, -4.34, -7.76, -2.8, -7.96, -2.72, -7.96, -1.04, -7.76, -.95, -7.76, .62, -1, .62, -1, .45],
+    [-2.8, 1.6, -2.8, .86, -8.34, .86, -8.34, 1.9, -8.52, 2, -8.52, 3.72, -8.34, 3.85, -8.34, 4.66, -2.8, 4.66, -2.8, 2.55], [-2.69, 2.62, -2.69, 5.42, -1, 5.42, -1, 2.62],
+    [-.8, 2.62, -.8, 4.32, -.5, 4.36, -.5, 5.05, -.8, 5.2, -.8, 7.75, 1.72, 7.75, 1.72, 5, 1.46, 4.4, 1.72, 4.3, 1.72, 3.2, 1.95, 3.12, 1.95, 3.3, 6.22, 3.3, 6.22, 2.76, 6.44, 2.7, 6.44, 1.5, 6.17, 1.44, 6.17, .85, 1.95, .85, 1.95, 2.26, 1.72, 2.2, 1.72, 1.02, 1.46, 1, 1.46, .48, 1.72, .44, 1.72, -2.66, -.8, -2.66, -.8, -1.3]];
+  const GLOSS = [[-1.41, -1.65, -1.41, -3.1], [-1.21, 3.45, -1.21, 3.8]];
+  const reach = (ws, e, s, k) => { let m = 99; ws.forEach(w => { for (let i = 0; i < w.length - 2; i += 2) { const x = w[i] - e[0], y = w[i + 1] - e[1], a = w[i + 2] - w[i], b = w[i + 3] - w[i + 1], n = s * b - k * a, t = (x * b - y * a) / n, q = (x * k - y * s) / n; if (t > .3 && t < m && q >= 0 && q <= 1) m = t; } }); return m; };
   function pick(x, y, c) {
     const p = R.P[here().k]; if (!p || !p.ready || c.rest < 0 || !inside(x, y, c)) return null; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), X = (x - c.cx) / c.f, Y = (c.cy - y) / c.f, d = [s + X * k, k - X * s, Y], n = Math.hypot(...d), az = Math.atan2(d[0], d[1]), el = Math.asin(Y / n);
     const u = ((az / TAU - .0625) % 1 + 1) % 1 * 1024 - .5, v = (.5 - el / PI) * 512 - .5, a = Math.floor(u), b = clamp(Math.floor(v), 0, 510), fx = u - a, fy = v - b, g = (i, j) => p.D[(b + j) * 1024 + ((a + i) % 1024 + 1024) % 1024];
-    const D = p.B[b * 1024 + (a % 1024 + 1024) % 1024] ? g(Math.round(fx), Math.round(fy)) : 1 / lerp(lerp(1 / g(0, 0), 1 / g(1, 0), fx), lerp(1 / g(0, 1), 1 / g(1, 1), fx), fy);
+    let D = p.B[b * 1024 + (a % 1024 + 1024) % 1024] ? g(Math.round(fx), Math.round(fy)) : 1 / lerp(lerp(1 / g(0, 0), 1 / g(1, 0), fx), lerp(1 / g(0, 1), 1 / g(1, 1), fx), fy);
+    const hz = Math.hypot(d[0], d[1]) / n, sa = Math.sin(az), ca = Math.cos(az), wl = reach(WALLS, c.e, sa, ca); if (D * hz > wl + .15) D = Math.min(wl, reach(GLOSS, c.e, sa, ca)) / hz; // never outside the room
     return { P: [c.e[0] + d[0] / n * D, c.e[1] + d[1] / n * D, c.e[2] + d[2] / n * D], r: D, az, p };
   }
   const NS = 'http://www.w3.org/2000/svg', DL = [], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), tell = d => { const l = far(d.a, d.b); d.t.textContent = d.live && l < .03 ? 'Dabar antra vieta' : TM.num(l, 2) + ' m'; };
@@ -287,7 +306,7 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
   function dimsFor(i) { if (own === i || DL.some(d => d.st === i)) return; undim(d => d.st != null); ST[i].dims.forEach((v, n) => dim(v.slice(0, 3), v.slice(3, 6), { st: i, wait: n * 260 })); }
   function drawDims(c, t) {
     let busy = false; const f = v => v.toFixed(1), x0 = left(c), y0 = slim.matches ? c.bd : 0;
-    DL.forEach(d => { const k = d.live ? 1 : clamp((t - d.t0 - (d.wait || 0)) / 520, 0, 1), A = toScreen(c, d.a), Z = toScreen(c, d.b); if (k < 1) busy = true; const ok = A && Z && k > 0 && (d.st == null || Math.abs(q - d.st) < .5) && Math.max(A[0], Z[0]) > x0 + 30 && Math.min(A[0], Z[0]) < W - (Math.abs(A[0] - Z[0]) < 9 ? 46 : 8) && Math.max(A[1], Z[1]) > y0 + 8 && Math.min(A[1], Z[1]) < H - 10; d.g.style.display = ok ? '' : 'none'; d.t.style.visibility = ok ? 'visible' : 'hidden'; if (!ok) return;
+    DL.forEach(d => { const k = d.live ? 1 : clamp((t - d.t0 - (d.wait || 0)) / 520, 0, 1), A = toScreen(c, d.a), Z = toScreen(c, d.b); if (k < 1) busy = true; const ok = A && Z && k > 0 && (d.st == null || (Math.abs(q - d.st) < .5 && Math.max(A[1], Z[1]) < low - (slim.matches ? 44 : 24))) /* a sample stands only where the thing under it is seen */ && Math.max(A[0], Z[0]) > x0 + 30 && Math.min(A[0], Z[0]) < W - (Math.abs(A[0] - Z[0]) < 9 ? 46 : 8) && Math.max(A[1], Z[1]) > y0 + 8 && Math.min(A[1], Z[1]) < H - 10; d.g.style.display = ok ? '' : 'none'; d.t.style.visibility = ok ? 'visible' : 'hidden'; if (!ok) return;
       const e = 1 - Math.pow(1 - k, 3), B = [lerp(A[0], Z[0], e), lerp(A[1], Z[1], e)], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1, n = -dy / l * 8, m = dx / l * 8, p = `M${f(A[0])} ${f(A[1])}L${f(B[0])} ${f(B[1])}M${f(A[0] - n)} ${f(A[1] - m)}l${f(2 * n)} ${f(2 * m)}M${f(B[0] - n)} ${f(B[1] - m)}l${f(2 * n)} ${f(2 * m)}`;
       d.g.children[0].setAttribute('d', p); d.g.children[1].setAttribute('d', p); const wd = d.t.offsetWidth / 2 + 6, up = Math.hypot(Z[0] - A[0], Z[1] - A[1]) < 2 * wd && Math.abs(Z[1] - A[1]) < 40 ? 24 : 0; d.t.style.transform = `translate(${f(clamp((A[0] + Z[0]) / 2, x0 + wd, W - wd))}px,${f(clamp((A[1] + Z[1]) / 2 - up, y0 + 16, H - 16))}px) translate(-50%,-50%)`; });
     return busy;
@@ -297,7 +316,7 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
   function texts(c) {
     const s = Math.sin(c.yaw), k = Math.cos(c.yaw), rest = c.rest >= 0 && Math.abs(off) < 1e-4;
     ST.forEach((S, i) => {
-      const dq = q - i, o = !walk ? 1 : dq < 0 ? sm(-.54, -.48, dq) : 1 - sm(.44, .5, dq); /* there is always one to read */ if (S.vis !== o) { S.el.style.opacity = o; S.vis = o; S.el.classList.toggle('on', o > .5); } if (!(S.list || S.link) || !o) return;
+      const dq = q - i, o = !walk ? 1 : dq < 0 ? sm(-.54, -.48, dq) : 1 - sm(.44, .5, dq); /* there is always one to read */ if (S.vis !== o) { S.el.style.opacity = o; S.vis = o; S.el.classList.toggle('on', o > .5); } if (!S.link || !o) return;
       const st = S.fig.style; if (S.link && slim.matches) S.link.style.visibility = rest ? '' : 'hidden'; if (slim.matches || (rest && c.rest === i)) { if (st.transform) st.transform = st.visibility = ''; return; }
       const x = S.p0[0] - c.e[0], y = S.p0[1] - c.e[1], uz = S.p0[2] - c.e[2], z0 = x * s + y * k, rx = x * k - y * s, zx = (S.r[0] * s + S.r[1] * k) / S.sc, xx = (S.r[0] * k - S.r[1] * s) / S.sc; if (z0 < .12 || z0 + S.fig.offsetWidth * zx < .12) { st.visibility = 'hidden'; return; }
       const n = 1 / z0, X = c.cx - S.at[0], Y = c.cy - S.at[1], F = c.f, m = [X * zx + F * xx, Y * zx, 0, zx, 0, F / S.sc, 0, 0, 0, 0, 1, 0, X * z0 + F * rx, Y * z0 - F * uz, 0, z0].map((v, j) => j === 10 ? 1 : +(v * n).toPrecision(7)); st.visibility = ''; st.transform = `matrix3d(${m})`;
@@ -330,17 +349,17 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
   }
   const xy = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   stage.addEventListener('pointermove', e => {
-    const [x, y] = xy(e);
+    if (flat) return; const [x, y] = xy(e);
     if (drag) { const dx = x - drag.x, dy = y - drag.y; if (!drag.on && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) { drag.on = true; stage.classList.add('turning'); try { stage.setPointerCapture(e.pointerId); } catch (_) { } undim(d => d.live); pts = []; } if (drag.on) { const f = here().cam.f, t = now(); off = drag.off - dx / f; offV = lerp(offV, -(x - drag.lx) / f / Math.max(.008, (t - drag.lt) / 1000), .4); drag.lx = x; drag.lt = t; home = false; mpos = null; kick(); return; } }
     if (e.pointerType === 'touch') return; mpos = [x, y, e.target.closest('.wall,.hud')]; stage.classList.toggle('room', !!C && inside(x, y, C));
     const h = C && C.rest >= 0 && !mpos[2] ? pick(x, y, C) : null; if (h) { const l = lastAz == null ? h.az : lastAz, d = wrap(h.az - l), a = l + Math.min(0, d), b = l + Math.max(0, d); if (first && h.p.when) { paint(h.p, a - .035, b + .035, PTS, now()); idleAt = now() + 1000; } else if (!SW.length && h.p.when) paint(h.p, a - .004, b + .004, null, now()); lastAz = h.az; } else lastAz = null;
     kick();
   });
   stage.addEventListener('pointerleave', () => { mpos = lastAz = null; spot.style.visibility = 'hidden'; });
-  stage.addEventListener('pointerdown', e => { const [x, y] = xy(e), hp = e.target.closest('.hp'); if (e.button || !C || !inside(x, y, C) || (slim.matches && stage.matches('.flow')) || (!hp && (e.target.closest(inter + ',.hud,.sheet') || (e.pointerType !== 'touch' && e.target.closest('.wall'))))) return; drag = { x, y, lx: x, lt: now(), off, t: now(), hp }; offV = 0; }); /* the view can be turned from a picture too, but a press on it is a link */
+  stage.addEventListener('pointerdown', e => { const [x, y] = xy(e), hp = e.target.closest('.hp'); if (e.button || flat || !C || !inside(x, y, C) || (slim.matches && stage.matches('.flow')) || (!hp && (e.target.closest(inter + ',.hud,.sheet') || (e.pointerType !== 'touch' && e.target.closest('.wall'))))) return; drag = { x, y, lx: x, lt: now(), off, t: now(), hp }; offV = 0; }); /* the view can be turned from a picture too, but a press on it is a link */
   const up = e => { if (!drag) return; const g = drag; drag = null; stage.classList.remove('turning'); if (g.on && g.hp) { const no = e => { e.preventDefault(); e.stopPropagation(); }; stage.addEventListener('click', no, { capture: true, once: true }); setTimeout(() => stage.removeEventListener('click', no, true), 90); } if (!g.on && !g.hp && e.type === 'pointerup' && now() - g.t < 500) { const [x, y] = xy(e); if (Math.hypot(x - g.x, y - g.y) < 8) tap(x, y); } if (now() - g.lt > 90) offV = 0; kick(); };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-  stage.addEventListener('click', e => { if (C && e.target.closest('.hp') && !inside(...xy(e), C)) e.preventDefault(); });
+  stage.addEventListener('click', e => { if (!flat && C && e.target.closest('.hp') && !inside(...xy(e), C)) e.preventDefault(); });
   function tap(x, y) {
     const h = C && pick(x, y, C); if (!h || first) return; if (pts.length) { const a = pts[0]; undim(() => true); pts = []; if (far(a.P, h.P) < .03) return again(); dim(a.P, h.P, {}); return; }
     own = clamp(Math.round(q), 0, last); undim(() => true); pts = [{ P: h.P, d: dim(h.P, h.P.slice(), { live: true }) }];
@@ -359,11 +378,11 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
     history.scrollRestoration = 'manual';
     const h0 = location.hash.slice(1), i0 = els.findIndex(e => e.id === h0), y0 = +sessionStorage.getItem('d24') || 0, nv = performance.getEntriesByType('navigation')[0]; let idle = 0, finger = false, dir = 1, ly = scrollY;
     const rest = () => { // stopped between two walls: finish the walk in the same direction
-      if (finger || TM24.hold || !SEG.length) return; const v = qOf(scrollY), f = v - Math.floor(v); if (f < 1e-4) return; const i = Math.floor(v) + (dir > 0 ? +(f > .12) : +(f >= .88)), s = SEG[i]; scrollTo({ top: Math.round(top0 + (i > v ? s.y0 + 6 : s.y1 - 6)), behavior: 'instant' }); };
-    addEventListener('scroll', () => { if (!SEG.length) return; const y = scrollY; dir = y > ly ? 1 : y < ly ? -1 : dir; ly = y; const a = qOf(y); if (a !== aim) { aim = a; auto = 0; } on = y < top0 + SEG[last].y1 + H + 200; if (on) kick(); clearTimeout(idle); idle = setTimeout(rest, 220); cut(); }, { passive: true });
+      if (finger || flat || TM24.hold || !SEG.length) return; const v = qOf(scrollY), f = v - Math.floor(v); if (f < 1e-4) return; const i = Math.floor(v) + (dir > 0 ? +(f > .12) : +(f >= .88)), s = SEG[i]; scrollTo({ top: Math.round(top0 + (i > v ? s.y0 + 6 : s.y1 - 6)), behavior: 'instant' }); };
+    addEventListener('scroll', () => { if (flat || !SEG.length) return; const y = scrollY; dir = y > ly ? 1 : y < ly ? -1 : dir; ly = y; const a = qOf(y); if (a !== aim) { aim = a; auto = 0; } on = y < top0 + SEG[last].y1 + H + 200; if (on) kick(); clearTimeout(idle); idle = setTimeout(rest, 220); cut(); }, { passive: true });
     addEventListener('touchstart', () => { finger = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach(n => addEventListener(n, () => { finger = false; clearTimeout(idle); idle = setTimeout(rest, 260); }, { passive: true }));
-    stage.addEventListener('focusin', e => { const i = els.findIndex(w => w.contains(e.target)); if (i >= 0 && i !== Math.round(aim)) go(i); stage.scrollTop = stage.scrollLeft = 0; });
-    addEventListener('pagehide', () => sessionStorage.setItem('d24', scrollY));
+    stage.addEventListener('focusin', e => { if (flat) return; const i = els.findIndex(w => w.contains(e.target)); if (i >= 0 && i !== Math.round(aim)) go(i); stage.scrollTop = stage.scrollLeft = 0; });
+    addEventListener('pagehide', () => flat ? sessionStorage.removeItem('d24') : sessionStorage.setItem('d24', scrollY));
     TM24.start = () => { if (i0 > 0) { go(i0); history.replaceState(null, '', location.pathname + location.search); addEventListener('load', () => setTimeout(() => go(i0), 50)); } /* the browser's own jump to a wall would miss it */ else if (y0 && !h0 && nv && nv.type !== 'navigate') scrollTo({ top: y0, behavior: 'instant' }); aim = qOf(scrollY); q = aim; if (q > .5) first = false; };
   } else new IntersectionObserver(e => { on = e[0].isIntersecting; if (on) kick(); }).observe(stage);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
@@ -376,13 +395,39 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
   cv.addEventListener('webglcontextlost', () => { on = false; root.classList.remove('live'); root.classList.add('no-gl'); if (walk) walk.style.height = ''; ST.forEach(s => { s.el.style.opacity = ''; if (s.fig) s.fig.style.transform = s.fig.style.visibility = ''; s.el.classList.remove('painted'); }); }); // the calm version is always there
   layout(); if (TM24.start) TM24.start(); pic(here()); get(here().k).then(() => ahead(clamp(Math.round(q), 0, last)));
   document.fonts && document.fonts.ready.then(() => { layout(); kick(); });
-  let rt = 0; const fit = () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { const a = Math.round(q), h = H; layout(); if (walk && a && Math.abs(H - h) > 1) scrollTo({ top: yOf(a), behavior: 'instant' }); cancelAnimationFrame(raf); lt = now(); frame(); /* at once: a resized canvas is empty */ }); }, ro = new ResizeObserver(fit); els.forEach(e => ro.observe(e)); ro.observe(stage); addEventListener('resize', fit);
+  let rt = 0; const fit = () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { if (flat) return; const a = Math.round(q), h = H, at = under() && part24(); layout(); if (Math.abs(H - h) > 1) { if (at) keep24(at); else if (walk && a) scrollTo({ top: yOf(a), behavior: 'instant' }); } cancelAnimationFrame(raf); lt = now(); frame(); /* at once: a resized canvas is empty */ }); }, ro = new ResizeObserver(fit); els.forEach(e => ro.observe(e)); ro.observe(stage); addEventListener('resize', fit);
   TM24.go = go; TM24.R = R; TM24.pick = (x, y) => { const h = pick(x, y, C); return h && h.P.map(v => +v.toFixed(3)).join(',') + ' r ' + h.r.toFixed(2); }; TM24.state = () => ({ raf, lt, on, q, aim, off, pts: R.pts, list: C && C.list, cam: C, ST });
   TM24.at = v => { const i = Math.floor(v), s = SEG[i], n = SEG[i + 1]; scrollTo({ top: Math.round(top0 + s.y1 + (n.y0 - s.y1) * (v - i)), behavior: 'instant' }); };
   TM24.see = v => { TM24.hold = 1; q = aim = v; vel = 0; if (first) { first = false; const p = R.P[ST[0].k]; if (p) fill(p, FAR); } dirty = 3; kick(); };
   TM24.re = () => { R.sheets.length = 0; ST = read(); layout(); ST.forEach(s => { get(s.k); pic(s); }); TM24.redo(); };
   TM24.redo = () => { const p = R.P[here().k]; fill(p, NONE); first = true; idleAt = now() + 100; undim(() => true); kick(); };
   kick();
+  return {
+    leave() { // gives back the number of the wall the visitor stands at, or -1 below the walk
+      const i = walk && !under() ? clamp(Math.round(q), 0, last) : -1;
+      ST.forEach(s => { if (s.want) show(s, null); }); flat = true; on = false; cancelAnimationFrame(raf); raf = 0; SW.length = 0; drag = mpos = lastAz = null; pts = []; own = -1; off = offV = vel = 0; undim(() => true);
+      root.classList.remove('live'); if (walk) { walk.style.height = ''; history.scrollRestoration = 'auto'; }
+      ST.forEach(s => { s.vis = null; s.el.style.opacity = ''; s.el.classList.remove('on', 'painted'); if (s.fig) { s.fig.style.transform = s.fig.style.visibility = ''; s.fig.style.removeProperty('--cut'); } if (s.link) s.link.style.visibility = ''; }); return i;
+    },
+    enter(i, keep) {
+      flat = false; on = true; root.classList.add('live'); shown = -1; measureStep.v = null; layout(); if (walk) history.scrollRestoration = 'manual'; if (i >= 0) scrollTo({ top: i ? yOf(i) : 0, behavior: 'instant' }); else keep(); if (walk) { aim = q = qOf(scrollY); if (q > .5) first = false; cut(); } dirty = 3; lt = now(); kick();
+    }
+  };
+}
+
+/* ---------- a phone held sideways is too low for the room: it shows the calm version, and the room again when it is turned upright; the visitor stays at the same place ---------- */
+(function () {
+  const root = document.documentElement, LOW = matchMedia('(min-width:560px) and (max-height:480px)'), still = matchMedia('(prefers-reduced-motion:reduce)'), walls = [...document.querySelectorAll('.walk .wall')], live = () => root.classList.contains('live');
+  let room = live() ? stage24() : null, seen = null, w = innerWidth;
+  const note = () => { if (!live() && innerWidth === w) seen = part24(true); }; // sideways: which part is being read
+  const turn = () => {
+    if (still.matches || root.classList.contains('no-gl') || live() === !LOW.matches) return;
+    const f = document.activeElement; if (f && f.matches('input,textarea,select')) { f.addEventListener('blur', () => setTimeout(turn, 60), { once: true }); return; } // the keyboard of a tablet makes the window low too
+    if (live()) { const at = part24(), i = room ? room.leave() : -1; root.classList.remove('live'); if (i > 0) walls[i].scrollIntoView({ behavior: 'instant' }); else if (!i) scrollTo({ top: 0, behavior: 'instant' }); else keep24(at); }
+    else { const at = seen, i = at ? walls.indexOf(at[0]) : walls.length ? 0 : -1; root.classList.add('live'); room = room || stage24(); if (room) room.enter(i, () => keep24(at)); else keep24(at); }
+    w = innerWidth; note();
+  };
+  LOW.addEventListener('change', turn); addEventListener('scroll', note, { passive: true }); addEventListener('resize', () => requestAnimationFrame(() => { w = innerWidth; note(); })); note();
 })();
 
 document.addEventListener('click', e => { const m = document.querySelector('.mn[open]'); if (m && (!m.contains(e.target) || e.target.closest('.mn a'))) m.open = false; });
