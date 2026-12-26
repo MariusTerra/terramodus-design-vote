@@ -7,9 +7,11 @@
   /* ---------- scan | drawing: the border follows the pointer, the numbers are the real width */
   $('[data-split]').forEach(b => {
     const inp = b.querySelector('input'), box = b.querySelector('.sp-b'); let to = .5, x = .5, on = 0;
-    const put = v => { // metres = millimetres on paper x scale
-      const w = box.clientWidth / PX * parseFloat(getComputedStyle(b).getPropertyValue('--m')); b.style.setProperty('--sx', v.toFixed(4));
-      b.querySelector('[data-a]').textContent = TM.num(v * w, 2) + ' m'; b.querySelector('[data-b]').textContent = TM.num((1 - v) * w, 2) + ' m';
+    const wall = (b.dataset.krastai || '').split(' ').map(Number), dwg = b.querySelector('.sp-l img');
+    const put = v => { // metres = millimetres on paper x scale; the empty edge of the picture beside the building does not count
+      const w = box.clientWidth / PX * parseFloat(getComputedStyle(b).getPropertyValue('--m')); let l = v * w, r = w - l; b.style.setProperty('--sx', v.toFixed(4));
+      if (wall.length > 1 && dwg) { const c = (box.getBoundingClientRect().left + box.clientLeft - dwg.getBoundingClientRect().left) * w / box.clientWidth, x0 = Math.max(wall[0] - c, 0), x1 = Math.min(wall[1] - c, w), at = TM.clamp(l, x0, x1); l = at - x0; r = x1 - at; }
+      b.querySelector('[data-a]').textContent = TM.num(l, 2) + ' m'; b.querySelector('[data-b]').textContent = TM.num(r, 2) + ' m';
     };
     const run = () => { x += (to - x) * .28; if (Math.abs(to - x) < .0008) { x = to; on = 0; } put(x); if (on) requestAnimationFrame(run); };
     const go = v => { document.documentElement.classList.add('sp-ok'); to = TM.clamp(v, 0, 1); b.style.animation = 'none'; if (calm) { x = to; put(x); } else if (!on) { on = 1; x = parseFloat(b.style.getPropertyValue('--sx')) || .5; requestAnimationFrame(run); } };

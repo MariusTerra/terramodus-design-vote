@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="75" height="74" viewBox="0 0 75 74" fill="none">
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M33.2207 71.6201H73.8848V48.958H50.3306V40.7344H33.2207V71.6201Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M27.8823 71.2002H8.33203V66.0801C8.33203 66.0236 8.35459 65.9696 8.39453 65.9297C8.43448 65.8897 8.48892 65.8672 8.54541 65.8672H27.6733C27.7298 65.8672 27.7838 65.8897 27.8237 65.9297C27.8637 65.9696 27.8862 66.0236 27.8862 66.0801L27.8823 71.2002Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M44.3307 55.0078H39.2197V64.2338H44.3307V55.0078Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M67.5514 55.0078H62.4404V64.2338H67.5514V55.0078Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M56.1071 55.0078H50.9961V64.2338H56.1071V55.0078Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M39.2197 33.6211V48.7314H44.3296V36.5098" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M56.1074 44.1104V48.9551H61.2178V41.6641" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M66.3301 44.1113V48.9553" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M22.554 18.3164H13.666V65.5574H22.554V18.3164Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M71.8838 18.3164H9.88379V12.3164H64.7686L71.8838 18.3164Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M9.888 8.98438H1V25.8724H9.888V8.98438Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M22.5542 1.87109H20.5542L13.666 12.3154H22.5542V1.87109Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M22.5547 1.87109L64.7744 12.3154H22.5547V1.87109Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926" stroke-linejoin="round"></path>
+  <path d="M71.8851 31.9688H60.3301V36.5817H71.8851V31.9688Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M66.1069 27.1895L68.9946 31.9688H63.2178L66.1069 27.1895Z" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M66.1074 29.7584V18.3164" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M13.666 65.5546L22.554 49.8086" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M22.555 65.5546L13.666 49.8086" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M13.666 49.8085L22.554 34.0625" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M22.555 49.8085L13.666 34.0625" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M13.666 34.0624L22.554 18.3164" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+  <path d="M22.555 34.0624L13.666 18.3164" stroke="#3FACE2" stroke-width="2" stroke-miterlimit="22.926"></path>
+</svg>

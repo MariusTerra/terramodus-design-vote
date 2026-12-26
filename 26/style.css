@@ -168,3 +168,4 @@ html .out .nd .nl>.ndt{display:none!important}@media(max-width:760px) and (max-h
 @media(min-width:761px) and (max-height:859px),(min-width:761px) and (max-width:1199px){@container(min-width:285px) and (max-width:429px){html .out .nd .nl>:not(.ndt){display:none!important}html .out .nd .nl>.ndt{display:block!important;white-space:nowrap}html .out .nd .nl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}html .out .nd span.ndt{font-size:14.5px}}}
 @media(min-width:761px) and (max-width:1199px) and (min-height:760px){@container(max-width:284px){html .out .nd .nl>:not(.ndt){display:none!important}html .out .nd .nl>.ndt{display:block!important}html .out .nd span.ndt{font-size:14.5px}}}
 @media(max-width:345px) and (max-height:740px){.out .nd b.ndt{white-space:normal}}
+@media(max-width:760px){.d26 #kaina{scroll-margin-top:90px}}

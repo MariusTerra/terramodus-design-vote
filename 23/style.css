@@ -208,3 +208,5 @@ summary{list-style:none;cursor:pointer;position:relative;padding:14px 44px 14px 
 @media(max-width:760px){.sv .exp a{flex-wrap:wrap;gap:0 10px}.sv .exp a>span{flex:1 1 0}.sv .exp em{order:3;flex:0 0 100%;padding-left:34px;font-size:14.5px}.wing li em{display:inline;margin:0}.wing li em::before{content:"  · ";white-space:pre;font-weight:400}}
 /* the eight needs on a narrow screen: a short name and one fact */
 .nl>.ndt{display:none!important}@media(max-width:599px){.nl>:not(.ndt){display:none!important}.nl>.ndt{display:block!important}.need .nl{display:block}.need span.ndt{font-size:14.5px}}
+.rm[id]{scroll-margin-top:calc(var(--hd) + 40px)}
+#pjuvis{scroll-margin-top:var(--hd)}
