@@ -16,7 +16,7 @@ a{color:var(--navy)}
 .z{display:block;overflow:visible}
 .z path{transform:translate(0px,0px) var(--t);transition:transform .3s var(--e),fill .5s}
 .z .s{fill:var(--mint)}.z .l{fill:var(--navy)}
-@media(prefers-reduced-motion:no-preference){.js .off .s{transform:translate(0px,0px) var(--Ts)}.js .off .b{transform:translate(0px,0px) var(--Tb)}.js .off .l{transform:translate(0px,0px) var(--Tl);fill:var(--mint)}.js .h-z>.off{--u:calc(100cqmin/640)}}
+@media(prefers-reduced-motion:no-preference){.js .off .s{transform:translate(0px,0px) var(--Ts)}.js .off .b{transform:translate(0px,0px) var(--Tb)}.js .off .l{transform:translate(0px,0px) var(--Tl);fill:var(--mint)}.js .h-z>.off{--u:calc(min(100cqmin,66cqw)/640)}}
 .now .z path,.zz path,.kz path{transition-duration:.5s}
 @media(hover:hover){a:hover>.z:not(.nos) path,summary:hover>.z path{transform:translate(var(--o)) var(--t)}}
 .zz{view-transition-name:sign}.prj .zz{view-transition-name:none}
