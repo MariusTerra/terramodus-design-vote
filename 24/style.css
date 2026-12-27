@@ -27,10 +27,10 @@ body.d24{--wall:#FFD21E;--laser:#FFFFFF;--ink:#15181A;--g:var(--ink);--acc:var(-
 /* strip under the picture */
 .live .hud{display:flex;position:absolute;left:0;right:0;bottom:var(--cut,var(--demo));height:var(--strip);background:var(--ink);color:#fff;padding:0 var(--pad);align-items:center;gap:26px;z-index:4;cursor:auto}
 .look{margin-right:auto;font-size:16.5px;line-height:1.3}.look b{font-weight:640}.look i{font-style:normal}.to-{display:none}@media(hover:none){.to-{display:inline}.mo{display:none}}
-.back,.next{white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:.35em;text-decoration:none}.next b,.back{font-weight:600;text-decoration:underline;text-decoration-color:var(--wall);text-decoration-thickness:3px;text-underline-offset:7px}.next{margin-right:calc(var(--u)*13.5)}
-.plan{position:absolute;right:var(--pad);bottom:0;width:calc(var(--u)*12);padding:10px 0 10px 12px;background:var(--wall)}.plan svg{width:100%}
-.pw{fill:#15181A;stroke:#15181A;stroke-width:26;stroke-linejoin:miter}.pf{fill:#fff}.pn{fill:none;stroke:#fff;stroke-width:9}.pq{fill:none;stroke:#A9AFB3;stroke-width:6}
-.plan .ph{fill:none;stroke:transparent;stroke-width:150}.plan .pt{fill:none;stroke:#15181A;stroke-width:20;opacity:.28}.plan a:hover .pt,.plan a:focus-visible .pt{opacity:1;stroke-width:34}.plan [aria-current] .pt{opacity:1;stroke-width:64}
+.back,.next{white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:.35em;text-decoration:none}.next b,.back{font-weight:600;text-decoration:underline;text-decoration-color:var(--wall);text-decoration-thickness:3px;text-underline-offset:7px}.next{margin-right:calc(var(--u)*23.5)}
+.plan{position:absolute;right:var(--pad);bottom:0;width:calc(var(--u)*22);padding:10px 0 8px 12px;background:var(--wall)}.plan svg{display:block;width:100%}
+.pw{fill:#15181A;fill-rule:evenodd}.pf{fill:#fff}.pn{fill:none;stroke:#fff;stroke-width:20}.pq{fill:none;stroke:#8F969B;stroke-width:7}
+.plan .ph{fill:none;stroke:transparent;stroke-width:240}.plan .pt{fill:none;stroke:#15181A;stroke-width:40;opacity:0}.plan a:hover .pt,.plan a:focus-visible .pt{opacity:1;stroke-width:70}.plan [aria-current] .pt{opacity:1;stroke-width:90}
 .me path{fill:var(--wall)}.me circle{fill:#15181A}
 
 /* ---------- texts on the walls ---------- */
@@ -56,7 +56,7 @@ body.d24{--wall:#FFD21E;--laser:#FFFFFF;--ink:#15181A;--g:var(--ink);--acc:var(-
 .live .mural{transform-origin:0 0}.live .mu .tb{position:relative;z-index:1}.live .first .tb::before{content:"";position:absolute;z-index:-1;inset:-40vh calc(var(--u)*-2.5) -60vh -50vw;background:var(--wall)}
 .six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*2) calc(var(--u)*1.6)}.six a{border:0!important}.six img{aspect-ratio:3/2;object-fit:cover}.wall .six b{margin-top:8px;font-size:max(16px,calc(var(--u)*1.15));text-wrap:balance}
 /* a picture on the wall opens its service: a black label with the name, always there on touch screens */
-.hp{position:absolute;inset:0;text-decoration:none}.hp[hidden]{display:none}.hp span{position:absolute;left:0;bottom:var(--cut,0);background:var(--ink);color:#fff;font-weight:620;font-size:max(16px,calc(var(--u)*1.2));line-height:1.2;padding:.7em .9em;opacity:0;transition:opacity .15s}.hp:is(:hover,:focus-visible){outline:4px solid var(--ink)}.hp:is(:hover,:focus-visible) span{opacity:1}@media(hover:none){.hp span{opacity:1}}.away .hp{outline:0!important}.away .hp span{opacity:0!important}
+.hp{position:absolute;inset:0;text-decoration:none}.hp[hidden]{display:none}.hp span{position:absolute;left:0;bottom:var(--cut,0);background:var(--ink);color:#fff;font-weight:620;font-size:max(16px,calc(var(--u)*1.2));line-height:1.2;padding:.7em .9em;opacity:0;transition:opacity .15s}.hp:is(:hover,:focus-visible){outline:4px solid var(--ink)}.hp:is(:hover,:focus-visible) span{opacity:1}@media(hover:none){.hp span{opacity:1}.mural.ink .hp span{bottom:var(--cut,-46px);white-space:nowrap}html:not(.live) .mural.ink:has(.hp){margin-bottom:46px}}.away .hp{outline:0!important}.away .hp span{opacity:0!important}
 .mural{position:relative;margin:0}.mural img{display:block;width:100%;height:auto;object-fit:cover}.live .painted .mural img,.live .rs{visibility:hidden}.live .rs{display:none}
 
 .wall:not(#breziniai):not(#miestams) .svc i{display:none}
@@ -79,11 +79,11 @@ body.d24{--wall:#FFD21E;--laser:#FFFFFF;--ink:#15181A;--g:var(--ink);--acc:var(-
 .sheet{background:#fff;border:calc(var(--u)*.42) solid var(--ink);padding:calc(var(--u)*1.7) calc(var(--u)*2) calc(var(--u)*1.5)}.d24 .sheet h2{font-size:clamp(24px,calc(var(--u)*2.1),40px);margin:0}.d24 .sheet>p{font-size:17px;margin:4px 0 14px;color:var(--mut)}
 .sheet .tm-form{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:12px 18px}.sheet .fld:nth-child(4){grid-column:2;grid-row:2/span 2;display:flex;flex-direction:column}.sheet textarea{flex:1;min-height:0;resize:none}.sheet .btn{align-self:end}.sheet :is(.note,.ok){grid-column:1/-1}.sheet .tm-form p{margin:0}.d24 .sheet .note{font-size:15px;color:var(--mut)}
 
-/* ---------- inner pages: storeys of the same house. Text column, laser line and wall stand exactly under those of the opening; the furniture was scanned in the same rooms; every storey ends with a cut floor slab ---------- */
+/* ---------- inner pages: storeys of the same house. Text column, laser line and wall stand exactly under those of the opening; the walls at their feet were scanned in the same rooms; every storey ends with a cut floor slab ---------- */
 .crumbs{position:relative;padding:15px var(--x0) 0;font-size:16px;color:var(--mut)}.crumbs ol{display:flex;flex-wrap:wrap;gap:0 .5em}.crumbs li+li::before{content:"/";margin-right:.5em}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}
 .flr{position:relative;isolation:isolate;background:var(--wall);border-bottom:calc(var(--u)*.7) solid var(--ink);overflow:clip}.flr>.in{position:relative}
-/* fr = free height the furniture needs, dn = how much of the floor in front of it is left out; both as a share of the printed width */
-.f-radiatorius{--fr:.212;--dn:.045}.f-virdulys{--fr:.198;--dn:.025}.f-suolas{--fr:.18;--dn:.05}.f-sofa{--fr:.198;--dn:.03}.f-stalai{--fr:.2;--dn:.07}.f-durys{--fr:0;--dn:0}.f-virdulys:not(:has(.pr)){--fr:.24} /* a list ends above the sockets */
+/* fr = free height the lower part of the wall needs, dn = how much of the floor in front of it is left out; both as a share of the printed width */
+.f-radiatorius{--fr:.268;--dn:.02}.f-zidinys{--fr:.25;--dn:.045}.f-taburete{--fr:.2;--dn:.035}.f-parketas{--fr:.186;--dn:.04}.f-durys{--fr:0;--dn:0}
 .rm{position:absolute;bottom:0;pointer-events:none}.rm img{display:block;width:100%;height:auto;mix-blend-mode:multiply}.wall .rm{display:none}
 .dm{position:absolute;height:16px;margin-top:-8px;border:solid var(--ink);border-width:0 2.5px;background:linear-gradient(var(--ink),var(--ink)) center/100% 2.5px no-repeat}.dm.v{width:16px;margin:0 0 0 -8px;border-width:2.5px 0;background-size:2.5px 100%}.dm i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;font-style:normal;font-weight:640;font-size:17px;line-height:1;padding:4px 8px;white-space:nowrap}
 .flr h2{font-size:clamp(28px,calc(var(--u)*2.7),52px);margin-bottom:calc(var(--u)*1.2)}.flr h3{font-size:clamp(19px,calc(var(--u)*1.45),28px);font-weight:640;letter-spacing:-.01em;line-height:1.2}.flr :is(.sd,.hn)>p{max-width:35em}.flr :is(p,dl)+p{margin-top:.9em}.sd p+h2{margin-top:calc(var(--u)*3)}
@@ -104,7 +104,7 @@ body.d24{--wall:#FFD21E;--laser:#FFFFFF;--ink:#15181A;--g:var(--ink);--acc:var(-
 .ppl li{display:flex;gap:18px;align-items:center}.ppl img{width:calc(var(--u)*9);min-width:96px;border:4px solid var(--ink);padding:5px;background:#fff}.ppl p{line-height:1.35}.ppl p b,.ppl p a{display:block}.ppl p b{font-size:1.15em;font-weight:640}.d24 .ppl p a{border:0;padding:3px 0}.adr{max-width:24em}.say p{font-size:max(18px,calc(var(--u)*1.42));line-height:1.45}.say .pr{margin-top:calc(var(--u)*2)}
 .ask .big{margin-top:calc(var(--u)*1.8)}.ask .big .tel{font-size:calc(var(--u)*3.2);font-weight:640;letter-spacing:-.02em}.ask h2{font-size:clamp(32px,calc(var(--u)*3.5),64px)}
 @media(min-width:1001px) and (orientation:landscape){
-.flr>.in{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,49fr);gap:0 calc(var(--u)*5);align-items:start;width:var(--wd);margin-left:var(--x0);padding:calc(var(--u)*4) 0 calc(var(--rw)*var(--fr) + 14px)}.sd{grid-column:1;grid-row:1}.hn{grid-column:2;grid-row:1}.f-stalai .hn:has(.qs){padding-bottom:calc(var(--rw)*.14)}.f-suolas .hn:has(.qs){padding-bottom:calc(var(--rw)*.03)} /* a list ends above the shelf or the bench of the scan */
+.flr>.in{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,49fr);gap:0 calc(var(--u)*5);align-items:start;width:var(--wd);margin-left:var(--x0);padding:calc(var(--u)*4) 0 calc(var(--rw)*var(--fr) + 14px)}.sd{grid-column:1;grid-row:1}.hn{grid-column:2;grid-row:1}
 .flr::before,.crumbs::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--lx) - 2px);width:4px;background:var(--laser)}.crumbs ol{max-width:var(--col)}.rm{left:var(--lx);width:var(--rw);bottom:calc(var(--rw)*var(--dn)*-1)}
 .hn.pr{width:min(100%,calc(var(--u)*43),calc(var(--u)*26*var(--a)))}.wk .hn.pr{width:min(100%,calc(var(--u)*43),calc(var(--u)*20.5*var(--a)))}.wk>.in{padding-top:calc(var(--u)*3)}
 .sw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}.span span{display:block}.span.off{align-self:start;margin-top:calc(var(--u)*.6)}
@@ -122,7 +122,7 @@ html:not(.live) .mu>.in{width:var(--wd)}html:not(.live) .mu::before{content:"";p
 html:not(.live) .first{padding-top:calc(var(--u)*4);min-height:min(calc(var(--u)*53.3),calc(100svh - var(--top) - var(--demo)))}
 }
 
-@media(min-width:1001px) and (max-width:1180px) and (orientation:landscape){.top{gap:14px}.top ul{gap:0}.top ul a{padding:0 9px;font-size:16.5px}.top :is(a,.btn){white-space:nowrap}.top .btn{padding:10px 15px}.top .tel{font-size:16.5px}.look{font-size:15.5px}.live .stage.flow{height:calc(var(--u)*82)}.wall .six b{font-size:15.5px}}
+@media(min-width:1001px) and (max-width:1180px) and (orientation:landscape){.top{gap:14px}.top ul{gap:0}.top ul a{padding:0 9px;font-size:16.5px}.top :is(a,.btn){white-space:nowrap}.top .btn{padding:10px 15px}.top .tel{font-size:16.5px}.look{font-size:15.5px}.walk .look i{display:none}.live .stage.flow{height:calc(var(--u)*82)}.wall .six b{font-size:15.5px}}
 /* ---------- low windows: small laptops with browser bars ---------- */
 @media(min-width:1001px) and (orientation:landscape) and (max-height:760px){
 body.d24{--top:60px;--strip:48px;--lo:.58}.plan{display:none}.next{margin-right:0}
@@ -148,7 +148,7 @@ body.d24{--top:60px;--strip:48px;--lo:.58}.plan{display:none}.next{margin-right:
 @media(max-width:1000px),(orientation:portrait){
 .live .edge{display:none}.live .beam{top:var(--bd,0);height:calc(100% - var(--strip) - var(--bd,0px))}.live .first .tb::before{content:none}
 .top nav,.top .btn{display:none}.top .all-b{display:flex;align-items:center;min-height:44px;font-weight:600}
-.live .wall{left:max(24px,6vw);width:calc(100% - 2*max(24px,6vw));top:20px}.mural:not(.win){max-width:600px}
+.live .wall{left:max(24px,6vw);width:calc(100% - 2*max(24px,6vw));top:20px}.mural:not(.win){max-width:600px}.mural.ink{max-width:min(520px,86%)}
 .live .stage.one:not(.flow){height:min(calc(100vh - var(--top) - var(--demo) - var(--bar,0px) - 10px),max(calc(var(--u)*58),118vw));height:min(calc(100svh - var(--top) - var(--demo) - var(--bar,0px) - 10px),max(calc(var(--u)*58),118vw))}
 .wall h2{font-size:clamp(34px,9.4vw,46px)}.mural{margin-top:20px}.wall h2+p{margin:8px 0 14px;font-size:17px;line-height:1.4}
 .walk #pradzia h1{font-size:clamp(30px,9vw,46px)}.wall .lead{font-size:17px;line-height:1.42;margin:12px 0 14px}.walk #pradzia .act{display:none}
@@ -158,18 +158,18 @@ body.d24{--top:60px;--strip:48px;--lo:.58}.plan{display:none}.next{margin-right:
 
 .faq summary{min-height:48px;font-size:17px;line-height:1.25}.faq details p{padding:0 24px 12px 0;font-size:16px}.wall#kontaktai .big .tel,.big .tel{font-size:36px}.walk :is(#klausimai,#kam,#darbai) h2{margin-bottom:10px}
 .walk #kontaktai .act{margin-top:16px}
-.next,.back+.next{display:none}.live .hud{padding:0 24px;gap:0}.look{font-size:15.5px}@media(min-width:761px){.walk .look{margin-right:calc(var(--u)*13)}}
+.next,.back+.next{display:none}.live .hud{padding:0 24px;gap:0}.look{font-size:15.5px}@media(min-width:761px){.walk .look{margin-right:calc(var(--u)*23.5)}}
 .fl-s{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-s div:nth-child(n+3) h2{margin-top:26px}
 
 .op,.idxw{--w:0}.op h1,.idxw h1{font-size:clamp(29px,8.2vw,46px)}.op h1 span{margin-top:.3em}.op .lead{margin:10px 0 14px}.o-q div{padding:8px 0}.op .act{display:none}.hint{display:none}
-/* storeys: text, what hangs on the wall, the furniture on the floor. sw = width of the printed room, sx = its left edge */
+/* storeys: text, what hangs on the wall, the lower part of a scanned wall. sw = width of the printed room, sx = its left edge */
 body.d24{--sw:100vw}.flr{border-bottom-width:9px}.flr>.in{margin:0 var(--x0);padding:36px 0 calc(var(--sw)*var(--fr) + 8px)}.flr>.in>*+*{margin-top:30px}.rm{width:var(--sw);left:var(--sx,0);bottom:calc(var(--sw)*var(--dn)*-1)}
 .pr img{width:100%;border-width:6px;padding:9px}.hn.pr{max-width:640px}.gets li{padding:11px 0}.uses li{padding:9px 0}.rl a:not(.ln),.qs a{padding:11px 0}.qs i{max-width:15em}.fac li{padding:11px 0}.fac p{margin-top:3px}.span{margin-bottom:14px}.ppl li{margin-bottom:18px}.sheet{border-width:6px;padding:20px 20px 16px}.d24 .sheet h2{font-size:25px}
 /* contacts: phone, e-mail, the form, then the people */
 .con>.in{display:flex;flex-direction:column}.con .tb{display:contents}.con .mural{order:1;margin-top:18px;max-width:none}.con .ppl{order:2;margin-top:30px}.wall.con .ppl h2{font-size:28px;margin-bottom:14px}.con .big .tel{font-size:40px;font-weight:640;letter-spacing:-.02em}.con .ppl ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 24px}
 /* the last storey: the next service is behind the open door */
 .nxt>.in{padding-bottom:0}.nxt .rm{left:auto;right:0;width:var(--dw);border-left:4px solid var(--laser)}.to{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--dw)*.645);margin-right:calc(var(--x0)*-1)}.to :is(span,b){max-width:46%}.to b{margin-bottom:0}.to img{display:none}
-body.d24{--dw:66vw}@media(max-width:600px){body.d24{--sw:140vw;--dw:112vw}.d24 .hn .rows div{grid-template-columns:4.6em minmax(0,1fr);gap:0 14px}.sheet .tm-form{grid-template-columns:minmax(0,1fr)}.sheet .fld:nth-child(4){grid-column:auto;grid-row:auto}.sheet textarea{min-height:92px}.rm-radiatorius{--sx:-13vw}.rm-virdulys{--sx:-40vw}.rm-suolas{--sx:-24vw}.rm-sofa{--sx:-9vw}.rm-stalai{--sx:-38vw}.wk{--sw:104vw}.wk .rm{--sx:-2vw}.wk>.in{padding-top:28px}.wk>.in>*+*{margin-top:20px}.wk .pr img{max-height:56vw;object-fit:cover}.wk .facts div{padding:7px 0}}
+body.d24{--dw:66vw}@media(max-width:600px){body.d24{--sw:140vw;--dw:112vw}.d24 .hn .rows div{grid-template-columns:4.6em minmax(0,1fr);gap:0 14px}.sheet .tm-form{grid-template-columns:minmax(0,1fr)}.sheet .fld:nth-child(4){grid-column:auto;grid-row:auto}.sheet textarea{min-height:92px}.rm-zidinys{--sx:-20vw}.rm-taburete{--sx:-36vw}.rm-parketas{--sx:-40vw}.wk{--sw:104vw}.wk .rm{--sx:-2vw}.wk>.in{padding-top:28px}.wk>.in>*+*{margin-top:20px}.wk .pr img{max-height:56vw;object-fit:cover}.wk .facts div{padding:7px 0}}
 /* the index: search on the wall, the list runs on below it */
 .stage.flow{--fh:clamp(300px,40svh,420px)}.live .stage.flow{height:auto}.live .flow canvas,.live .flow .dims{height:var(--fh)}.live .flow .hud{display:none}.live .flow .wall{position:relative;transform:none;top:14px}.live .c-top{margin-bottom:calc(var(--fh) - 114px)}.c-top h1{margin-bottom:12px}.flow .in{padding-bottom:40px}
 /* while somebody searches, the answers stand right under the field and the room makes way */

@@ -1,13 +1,13 @@
 /* 24 Viduje: a really scanned interior. One camera walks through it (WebGL); pictures are painted on its walls, a list hangs on the first one (CSS matrix3d).
-   Axes in metres: u right, v forward, z up from the floor. Azimuth 0 looks along +v, 90 along +u. */
+   Axes in metres: u right, v forward, z up from the level of the plan (first floor .09, second 4.37). Azimuth 0 looks along +v, 90 along +u. */
 (function () {
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const PI = Math.PI, TAU = PI * 2, RAD = PI / 180, { clamp, lerp } = TM, ph = TM.phone, root = document.documentElement;
   const sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   const DIR = '../duom/d24/', NC = 1024; // columns of the measuring mask
   /* scanner positions: u, v, eye height */
-  const POS = { 20: [0, 0, 1.465], 16: [.92, .053, 1.33], 7: [1.32, 2.614, 1.326], 10: [-.201, 1.943, 1.33], 11: [-2.187, 2.099, 1.318], 12: [-2.036, 4.355, 1.318], 14: [-4.665, 2.334, 1.333], 8: [3.731, 2.01, 1.335], 18: [.375, -4.454, 1.339], 21: [-3.687, -.095, 1.325], 27: [-4.066, -4.977, 1.444], 23: [-7.27, -5.343, 1.324] };
-  const LOW = [20, 16, 7, 10, 11, 12]; // the corridor and the kitchen have a lower ceiling
+  const POS = { 11: [-6.237, 4.797, 1.787], 16: [-5.772, 7.818, 1.771], 20: [-6.095, 8.803, 1.321], 10: [-11.451, 11.574, 1.56], 7: [-1.83, 11.302, 1.546], 12: [-5.339, 8.913, 1.735], 14: [-5.382, 13.909, 3.886], 18: [-5.477, 8.796, 6.013], 8: [-9.171, 13.143, 6.079], 21: [.152, 3.662, 5.952], 23: [6.574, .951, 8.726], 27: [-3.236, 8.945, 5.99], 31: [2.38, 6.165, 5.964], 32: [3.596, 2.521, 5.943], 33: [6.637, 1.054, 5.978] };
+  const LID = k => ({ 10: 3.86, 7: 3.86, 23: 99, 33: 99 })[k] || 7.76; // just under the ceiling, which is left out on a phone
   /* what a column of the room shows: 0 nothing yet, 1 points, 4 sparse points (seen while walking) */
   const NONE = 0, PTS = 1, FAR = 4;
 
@@ -17,9 +17,9 @@ precision highp float;precision highp int;precision highp sampler2D;
 #define TAU 6.28318531
 uniform mat4 uM;uniform vec3 uO,uPap,uInk,uLas;uniform sampler2D uD,uC;
 vec3 dt(ivec2 t){return texelFetch(uD,ivec2(t.x&1023,clamp(t.y,0,511)),0).rgb;}
-float dm(ivec2 t){vec3 c=dt(t);return (floor(c.r*255.+.5)*256.+floor(c.g*255.+.5))*.001;}
-vec3 dir(vec2 b){float a=(b.x+.0625)*TAU,e=(.5-b.y)*TAU*.5;return vec3(sin(a)*cos(e),cos(a)*cos(e),sin(e));}
-vec2 tex(vec3 d){return vec2(fract(atan(d.x,d.y)/TAU-.0625+1.),.5-asin(clamp(d.z/length(d),-1.,1.))/TAU*2.);}
+float dm(ivec2 t){vec3 c=dt(t);return (floor(c.r*255.+.5)*256.+floor(c.g*255.+.5))*.008;}
+vec3 dir(vec2 b){float a=b.x*TAU,e=(.5-b.y)*TAU*.5;return vec3(sin(a)*cos(e),cos(a)*cos(e),sin(e));}
+vec2 tex(vec3 d){return vec2(fract(atan(d.x,d.y)/TAU+1.),.5-asin(clamp(d.z/length(d),-1.,1.))/TAU*2.);}
 vec2 col(float x){return texelFetch(uC,ivec2(int(fract(x)*1024.),0),0).rg*255.;}`;
   const V_MESH = HEAD + `
 uniform ivec4 uW;uniform int uS;uniform float uB;out vec3 vP;
@@ -50,7 +50,7 @@ vC=vec4(mix(mix(mix(uInk,uPap,.66),uInk,smoothstep(.02,.34,k)),uLas,smoothstep(0
   const F_DOT = `#version 300 es
 precision highp float;in vec4 vC;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.,w=fwidth(r);o=vec4(vC.rgb,vC.a*(1.-smoothstep(1.-w,1.,r)));if(o.a<.1)discard;}`;
 
-  /* pictures on the walls: flat sheets, for the depth test a little (uQ) nearer than the wall, so they cover it and furniture stands before them. uR: left, right, bottom, top; uA: 0 wall u=…, 1 wall v=….
+  /* pictures on the walls: flat sheets, for the depth test a little (uQ) nearer than the wall, so they cover it and what stands in the room is before them. uR: left, right, bottom, top; uA: 0 wall u=…, 1 wall v=….
      Standing at the scanner (uK.z) the measured distances themselves say what is in front of the sheet: a smoother edge than the mesh gives. */
   const V_SH = HEAD + `
 uniform vec4 uR,uU;uniform vec2 uA;uniform vec3 uE;uniform float uQ;out vec2 vU;out vec3 vP;
@@ -73,7 +73,7 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
     const tileBuf = gl.createBuffer(), tileArr = new Uint32Array(2048), tileVao = gl.createVertexArray();
     gl.bindVertexArray(tileVao); gl.bindBuffer(gl.ARRAY_BUFFER, tileBuf); gl.bufferData(gl.ARRAY_BUFFER, tileArr, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribIPointer(0, 1, gl.UNSIGNED_INT, 0, 0); gl.vertexAttribDivisor(0, 1);
     /* directions of the tile corners, for culling */
-    const TD = new Float32Array(65 * 33 * 3); for (let j = 0; j <= 32; j++) for (let i = 0; i <= 64; i++) { const a = (i / 64 + .0625) * TAU, e = (.5 - j / 32) * PI, o = (j * 65 + i) * 3; TD[o] = Math.sin(a) * Math.cos(e); TD[o + 1] = Math.cos(a) * Math.cos(e); TD[o + 2] = Math.sin(e); }
+    const TD = new Float32Array(65 * 33 * 3); for (let j = 0; j <= 32; j++) for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, e = (.5 - j / 32) * PI, o = (j * 65 + i) * 3; TD[o] = Math.sin(a) * Math.cos(e); TD[o + 1] = Math.cos(a) * Math.cos(e); TD[o + 2] = Math.sin(e); }
     const texture = (src, near, fmt) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, fmt === 'rgb' ? gl.RGB8 : gl.R8, fmt === 'rgb' ? gl.RGB : gl.RED, gl.UNSIGNED_BYTE, src); const q = near ? gl.NEAREST : gl.LINEAR; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, q); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, q); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
     const bmp = async u => { const r = await fetch(u); if (!r.ok) throw Error(u); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); };
     const R = {
@@ -91,7 +91,7 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
         const p = P[k] = { k, o: POS[k], ready: false, col: new Uint8Array(NC * 2), dirty: true };
         p.wait = Promise.all([bmp(DIR + k + '-d.webp'), bmp(DIR + k + (big ? '.webp' : '-m.webp')), bmp(DIR + k + '-s.webp')]).then(([d, t, s]) => {
           const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(d, 0, 0); const q = x.getImageData(0, 0, 1024, 512).data, D = p.D = new Float32Array(1024 * 512), B = p.B = new Uint8Array(1024 * 512);
-          for (let i = 0; i < D.length; i++) { D[i] = (q[i * 4] * 256 + q[i * 4 + 1]) / 1000; B[i] = q[i * 4 + 2] > 127; }
+          for (let i = 0; i < D.length; i++) { D[i] = (q[i * 4] * 256 + q[i * 4 + 1]) / 125; /* steps of 8 mm */ B[i] = q[i * 4 + 2] > 127; }
           const T = p.T = new Float32Array(4096); for (let j = 0; j < 32; j++) for (let i = 0; i < 64; i++) { let a = 99, b = 0; for (let y = j * 16; y < j * 16 + 16; y += 3) for (let z = i * 16; z < i * 16 + 16; z += 3) { const v = D[y * 1024 + z]; if (v < a) a = v; if (v > b) b = v; } T[(j * 64 + i) * 2] = a * .94; T[(j * 64 + i) * 2 + 1] = b * 1.06; }
           p.dep = texture(d, true, 'rgb'); p.tone = texture(t); p.shade = texture(s);
           p.ct = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, p.ct); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, NC, 1, 0, gl.RG, gl.UNSIGNED_BYTE, p.col); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(z => gl.texParameteri(gl.TEXTURE_2D, z, gl.NEAREST));
@@ -101,7 +101,7 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
       },
       cull(p, m, lx, ty) { // tiles of the sphere that can be in the window
         const o = p.o, T = p.T; let n = 0;
-        for (let j = 3; j < 29; j++) for (let i = 0; i < 64; i++) {
+        for (let j = 2; j < 32; j++) for (let i = 0; i < 64; i++) {
           let l = 1, r = 1, t = 1, b = 1, z = 1;
           for (let c = 0; c < 4; c++) { const q = ((j + (c >> 1)) * 65 + i + (c & 1)) * 3; for (let e = 0; e < 2; e++) { const D = T[(j * 64 + i) * 2 + e], X = o[0] + TD[q] * D, Y = o[1] + TD[q + 1] * D, Z = o[2] + TD[q + 2] * D, x = m[0] * X + m[4] * Y + m[8] * Z + m[12], y = m[1] * X + m[5] * Y + m[9] * Z + m[13], w = m[3] * X + m[7] * Y + m[11] * Z + m[15]; l &= x < lx * w; r &= x > w; t &= y < -w; b &= y > ty * w; z &= w < .05; } }
           if (!(l | r | t | b | z)) tileArr[n++] = j * 64 + i;
@@ -112,10 +112,10 @@ o=uK.y>.5?vec4(mix(vec3(1),c.rgb,a),1):c*a;}`;
       draw(list, m, eye, foc, still, win) {
         const lx = 2 * win[0] / R.w - 1, ty = 1 - 2 * win[1] / R.h, x0 = Math.round(win[0] * R.dpr);
         gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(...PAP, 1); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, cv.width - x0, cv.height - Math.round(win[1] * R.dpr)); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); let pts = 0;
-        const use = (g, p) => { gl.useProgram(g.p); gl.uniformMatrix4fv(g.u.uM, false, m); gl.uniform3fv(g.u.uO, p.o); gl.uniform3fv(g.u.uPap, PAP); gl.uniform3fv(g.u.uInk, INK); gl.uniform3fv(g.u.uLas, LAS); gl.uniform1f(g.u.uZ, R.lid ? LOW.includes(p.k) ? 2.6 : 3.5 : 99); [['uD', p.dep], ['uC', p.ct], ['uT', p.tone], ['uH', p.shade]].forEach(([n, t], i) => { if (g.u[n] == null) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(g.u[n], i); }); };
+        const use = (g, p) => { gl.useProgram(g.p); gl.uniformMatrix4fv(g.u.uM, false, m); gl.uniform3fv(g.u.uO, p.o); gl.uniform3fv(g.u.uPap, PAP); gl.uniform3fv(g.u.uInk, INK); gl.uniform3fv(g.u.uLas, LAS); gl.uniform1f(g.u.uZ, R.lid ? LID(p.k) : 99); [['uD', p.dep], ['uC', p.ct], ['uT', p.tone], ['uH', p.shade]].forEach(([n, t], i) => { if (g.u[n] == null) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(g.u[n], i); }); };
         list.forEach(({ p }) => { if (p.dirty) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.ct); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NC, 1, gl.RG, gl.UNSIGNED_BYTE, p.col); p.dirty = false; } });
         gl.bindVertexArray(none);
-        list.forEach(({ p, w, inv }) => { use(mesh, p); const far = Math.hypot(eye[0] - p.o[0], eye[1] - p.o[1]) > .03, s = ph ? 4 : 2, gw = 1024 / s, gh = 512 / s, r0 = Math.floor(gh * .1), r1 = Math.floor(gh * .92); gl.uniform4i(mesh.u.uW, 0, r0, gw, r1 - r0); gl.uniform1i(mesh.u.uS, s); gl.uniform1f(mesh.u.uB, far ? 1 : 0); gl.uniform4f(mesh.u.uK, w, inv ? 1 : 0, R.base, R.soft); gl.drawArrays(gl.TRIANGLES, 0, gw * (r1 - r0) * 6); });
+        list.forEach(({ p, w, inv }) => { use(mesh, p); const far = Math.hypot(eye[0] - p.o[0], eye[1] - p.o[1]) > .03, s = ph ? 4 : 2, gw = 1024 / s, gh = 512 / s, r0 = Math.floor(gh * .04), r1 = gh - 2; gl.uniform4i(mesh.u.uW, 0, r0, gw, r1 - r0); gl.uniform1i(mesh.u.uS, s); gl.uniform1f(mesh.u.uB, far ? 1 : 0); gl.uniform4f(mesh.u.uK, w, inv ? 1 : 0, R.base, R.soft); gl.drawArrays(gl.TRIANGLES, 0, gw * (r1 - r0) * 6); });
         const sh = R.sheets.filter(s => s.a > .01); if (sh.length) {
           const p = list[0] && list[0].p, here = list.length === 1 && Math.hypot(eye[0] - p.o[0], eye[1] - p.o[1], eye[2] - p.o[2]) < .004;
           gl.useProgram(flat.p); gl.uniformMatrix4fv(flat.u.uM, false, m); gl.uniform1i(flat.u.uP, 0); gl.uniform1i(flat.u.uD, 1); if (p) { gl.uniform3fv(flat.u.uO, p.o); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.dep); } gl.activeTexture(gl.TEXTURE0); gl.enable(gl.BLEND); if (here) gl.depthFunc(gl.ALWAYS); gl.uniform3fv(flat.u.uE, eye);
@@ -156,12 +156,12 @@ function stage24() {
   const cv = $('canvas', stage), R = Room(cv); if (!R) { root.classList.remove('live'); root.classList.add('no-gl'); return; }
   const walk = stage.closest('.walk'), els = $$('.wall', stage), last = els.length - 1, now = () => performance.now(), slim = matchMedia('(max-width:1000px),(orientation:portrait)');
   const beam = $('.beam', stage), edge = $('.edge', stage), spot = $('.spot', stage), svg = $('.dims', stage), back = $('.back', stage), look = $('.look', stage), look0 = look ? look.innerHTML : '', look1 = look0.replace(/<i>.*?<\/i>/, ''), nx = $('[data-next]', stage), me = $('.me', stage), links = $$('[data-go]');
-  let W = 1, H = 1, q = 0, vel = 0, auto = 0, off = 0, offV = 0, dirty = 3, on = true, raf = 0, lt = 0, first = true, idleAt = 0, home = false, drag = null, mpos = null, lastAz = null, pts = [], C = null, aim = 0, shown = -1, own = -1, low = 1, flat = false; /* flat: the room is put away; own: the wall where the visitor is measuring; low: the upper edge of the black strip */
+  let W = 1, H = 1, q = 0, vel = 0, auto = 0, off = 0, offV = 0, dirty = 3, on = true, raf = 0, lt = 0, first = true, idleAt = 0, home = false, drag = null, mpos = null, lastAz = null, pts = [], C = null, aim = 0, shown = -1, own = -1, low = 1, up0 = 0, flat = false; /* flat: the room is put away; own: the wall where the visitor is measuring; low: the upper edge of the black strip; up0: how much higher it stands at the very top of the page, when a bar lies above the header */
 
   /* a station = a text and a place in the rooms: panorama, azimuth, wall plane, zone on the wall (left, right, bottom, top), smallest scale in px/m, hang (0 top … 1 bottom), side */
   const read = () => els.map(el => {
     const d = el.dataset, v = (slim.matches && d.p || d.d).split(',').map(Number), fig = $('.mural', el), nar = (a, b) => (slim.matches && a != null ? a : b || '');
-    return { el, fig, link: fig && $('.hp', fig), pic: fig && !fig.matches('.win') && $('img', fig), from: +d.from || -1, to: +d.to || 99, tol: +d.tol || 0, name: d.n || '', cap: d.cap || '', hang: d.hang && d.hang.split(',').map(Number), k: v[0], b: v[1], w: v[2], z: v.slice(3, 7), s0: v[7] || 100, ay: v[8] || 0, ax: v[9] == null ? .5 : v[9], way: nar(d.wayp, d.way).split(',').filter(Boolean).map(Number), dims: nar(d.dimp, d.dims).split(';').filter(t => /\d/.test(t)).map(t => t.split(',').map(Number)) };
+    return { el, fig, link: fig && $('.hp', fig), pic: fig && !fig.matches('.win,.list') && $('img', fig), list: !!fig && fig.matches('.list'), from: +d.from || -1, to: +d.to || 99, tol: +d.tol || 0, mix: (d.mix || '.22,.78').split(',').map(Number), /* the part of the way between two stations on which one gives way to the other */ tn: +d.turn || 0, name: d.n || '', cap: d.cap || '', hang: d.hang && d.hang.split(',').map(Number), low: d.low && d.low.split(',').map(Number), k: v[0], b: v[1], w: v[2], z: v.slice(3, 7), s0: v[7] || 100, ay: v[8] || 0, ax: v[9] == null ? .5 : v[9], way: nar(d.wayp, d.way).split(',').filter(Boolean).map(t => { const [k, p] = t.includes('/') && !t.includes(':') ? ['', t] : t.split(':'); return { k: +k, p: p && p.split('/').map(Number) }; }), dims: nar(d.dimp, d.dims).split(';').filter(t => /\d/.test(t)).map(t => t.split(',').map(Number)) };
   });
   let ST = read(), wasSlim = slim.matches;
   const here = () => ST[clamp(Math.round(q), 0, last)], box = el => { let x = 0, y = 0, e = el; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y, el.offsetWidth, el.offsetHeight]; };
@@ -169,24 +169,27 @@ function stage24() {
   function layout() {
     ST.forEach(s => { if (s.want) show(s, null); }); // a new window size: every wall shows its own picture again, and its caption and address say so
     const fresh = wasSlim !== slim.matches; if (fresh) { wasSlim = slim.matches; ST = read().map((s, i) => Object.assign(s, { near: ST[i].near, sheet: ST[i].sheet })); } // the pictures already on the walls move along
-    if (flat) return; R.size(); W = R.w; H = R.h; if (W < 2 || H < 2) return; { const b = $('.hud', stage); low = b && b.offsetHeight ? Math.min(H, box(b)[1]) : H - (walk && $('.bar') ? $('.bar').offsetHeight : 0); } // small phones have no strip: the bar covers the foot of the room
+    if (flat) return; R.size(); W = R.w; H = R.h; if (W < 2 || H < 2) return; { const b = $('.hud', stage); up0 = walk ? Math.max(0, walk.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(stage).top) || 0)) : 0; low = b && b.offsetHeight ? Math.min(H, box(b)[1] + (parseFloat(stage.style.getPropertyValue('--cut')) || 0)) : H; } // small phones have no strip: the room ends at the bar
    
-    ST.forEach(s => {
+    ST.forEach((s, i) => {
+      const lo = low - (i ? 0 : up0);
       /* the scale follows the block that has its place on the wall: the picture, the list or the empty window; without one, the whole text */
-      const pic = s.fig && s.fig.offsetWidth > 0, ref = pic ? s.pic || s.fig : slim.matches && $('.c-top', s.el), [x, y, w, h] = box(ref || s.el), o = POS[s.k], al = s.b % 180 ? 1 : 0, [a0, a1, z0, z1] = s.z, sg = Math.sign(a1 - a0), zw = Math.abs(a1 - a0), zh = z1 - z0, d = Math.abs(s.w - o[1 - al]);
+      const pic = s.fig && s.fig.offsetWidth > 0, ref = pic ? s.pic || s.fig : slim.matches && $('.c-top', s.el), [x, y, w, h0] = box(ref || s.el), h = slim.matches && pic && s.fig.matches('.win') ? Math.max(60, lo - y) : h0, /* narrow: the empty window reaches down to the strip */ o = POS[s.k], al = s.b % 180 ? 1 : 0, [a0, a1, z0, z1] = s.z, sq = s.b % 90 === 0, sg = Math.sign(a1 - a0), zw = Math.abs(a1 - a0), zh = z1 - z0, d = sq ? Math.abs(s.w - o[1 - al]) : s.w; /* a view that is not square to a wall: w metres away, the zone counts from its axis */
       const sc = Math.max(w / zw, h / zh, s.s0), zt = z1 - Math.max(0, zh - h / sc) * s.ay, al0 = a0 + sg * Math.max(0, zw - w / sc) * s.ax, yaw = s.b * RAD;
       s.sc = sc; s.at = [x, y]; s.p0 = al ? [s.w, al0, zt] : [al0, s.w, zt]; s.r = [Math.cos(yaw), -Math.sin(yaw)]; s.rect = [al0, al0 + sg * w / sc, zt - h / sc, zt]; if (!pic) s.fit = null;
       /* the border between the text and the room */
-      if (s.fig) s.fig.style.setProperty('--cut', slim.matches && pic ? Math.max(0, Math.round(y + h - low + 9)) + 'px' : '0px'); // what the strip hides of the poster: its label stands above that
+      if (s.fig) s.fig.style.setProperty('--cut', slim.matches && pic ? Math.max(s.fig.matches('.ink') ? -46 : 0, Math.round(y + h - lo + 9)) + 'px' : '0px'); // what the strip hides of the poster: its label stands above that (under a drawing, if there is room)
       let bd = 0; if (s.fig) { const t = box(s.fig.previousElementSibling); bd = slim.matches ? pic ? (t[1] + t[3] + y) / 2 : t[1] + t[3] + 8 : t[0] + t[2] * 1.0735; }
-      s.cam = { e: o.slice(), yaw, f: sc * d, cx: x - (al0 - o[al]) * sg * sc, cy: y + (zt - o[2]) * sc, bd };
+      s.cam = { e: o.slice(), yaw, f: sc * d, cx: x - (al0 - (sq ? o[al] : 0)) * sg * sc, cy: y + (zt - o[2]) * sc, bd };
       if (pic) hang(s, al ? 0 : 1);
     });
+    if (ST[0].low) { const h = slim.matches ? 0 : Math.ceil(toScreen(ST[0].cam, ST[0].low)[1] + 28) + stage.offsetHeight - H; if (Math.abs(h - (parseFloat(stage.style.height) || 0)) > 1) { stage.style.height = h ? h + 'px' : ''; return layout(); } } // the catalogue: the wall goes on below the list down to the floor and the thing that stands on it
     if (fresh) { undim(d => d.st != null); if (stage.classList.contains('done')) dimsFor(clamp(Math.round(q), 0, last)); } // the sample dimension of this screen
+    { const t = !walk && $('.hint', stage), s = ST[0], seen = v => { const A = toScreen(s.cam, v.slice(0, 3)), Z = toScreen(s.cam, v.slice(3, 6)); return A && Z && Math.min(A[0], Z[0]) > s.cam.bd && Math.max(A[0], Z[0]) < W - 8 && Math.min(A[1], Z[1]) > 0 && Math.max(A[1], Z[1]) < low - 8; }; if (t && s.dims.length) { t.own = t.own || t.innerHTML; t.innerHTML = s.dims.some(seen) ? t.own : 'Patempkite vaizdą ir apsidairykite'; } } // the strip asks to measure a thing only where that thing is in view
     R.lid = slim.matches; legs(); scrollMap(); dirty = 3; if (look0 !== look1) caption(here());
   }
 
-  /* the picture of a wall: an ordinary <img> for reading and for the calm version; in the room it is painted on the scanned wall, behind the furniture */
+  /* the picture of a wall: an ordinary <img> for reading and for the calm version; in the room it is painted on the scanned wall, behind what stands before it */
   function hang(s, axis) {
     s.axis = axis; const im = s.pic; if (!im || !s.near) return; const put = () => {
       const c = getComputedStyle(im), A = im.offsetWidth / im.offsetHeight; if (!A || !ST.includes(s)) return;
@@ -203,7 +206,7 @@ function stage24() {
     const put = t => { if (s.want !== key) return; const [l, r, bt, top] = s.hang || s.rect, w = Math.abs(r - l), sg = Math.sign(r - l), I = t.im.naturalWidth / t.im.naturalHeight, port = s.fig.matches('.port'), hm = top - bt, h = port ? hm : Math.min(w / I, hm), ww = port ? w : h * I, x = l + sg * (s.hang ? (w - ww) / 2 : 0);
       Object.assign(t, { axis: s.axis, w: s.w, r: [x, x + sg * ww, top - h, top], uv: port ? crop(t.im, w / hm, a.dataset.at || '50% 50%') : [0, 0, 1, 1], st: s }); s.alt = t; caption(s, a.dataset.cap); lead(s, a, t.r); kick(); };
     if (PIC[key]) { if (PIC[key].t) put(PIC[key]); return; }
-    PIC[key] = {}; const im = new Image(); im.onload = () => { PIC[key] = Object.assign(paintable(s, im, a.dataset.ink != null), { im, k: 0, a: 0 }); put(PIC[key]); }; im.src = `../img/${key}${s.fig.offsetWidth * R.dpr > 720 ? '' : '-s'}.webp`;
+    PIC[key] = {}; const im = new Image(); im.onload = () => { PIC[key] = Object.assign(paintable(s, im, a.dataset.ink != null), { im, k: 0, a: 0 }); put(PIC[key]); }; im.src = `../${a.dataset.own != null ? 'duom/d24' : 'img'}/${key}${s.fig.offsetWidth * R.dpr > 720 ? '' : '-s'}.webp`;
   }
   function lead(s, a, r) { // where a press on the picture leads
     let l = s.link; if (!l) { if (!a) return; l = s.link = s.fig.appendChild(document.createElement('a')); l.className = 'hp'; l.draggable = false; l.append(document.createElement('span')); }
@@ -213,10 +216,10 @@ function stage24() {
   }
   els.forEach((el, i) => $$('.tb a[data-im]', el).forEach(a => ['pointerenter', 'focus'].forEach(n => a.addEventListener(n, e => { if (e.pointerType !== 'touch' && !slim.matches) show(ST[i], a); }))));
   function caption(s, t) { if (!look || s !== here()) return; t = t || s.cap; const x = !t && s === ST[0] && look0 !== look1 && eg(s); look.innerHTML = t ? `<b>Ant sienos:</b> ${t}` : x ? look0.replace(/(<i>, pavyzdžiui, ).*?(,<\/i>)/, `$1${x[0]}$2`) : look1; }
-  /* the example names a thing whose two ends are in view: the radiator, else the framed picture beside it */
-  const EG = [['lango kraštus', [-3.862, -9.1, 1.92], [-4.868, -9.1, 1.92]], ['radiatoriaus galus', [-1.2, -4.5, .5], [-1.2, -5.79, .5]], ['paveikslo viršų ir apačią', [-1.357, -7.31, 2.386], [-1.357, -7.31, 1.827]]];
-  const eg = s => { const r = stage.getBoundingClientRect(); return EG.find(e => e.slice(1).every(p => { const a = toScreen(s.cam, p); if (!a || a[1] < (slim.matches ? s.cam.bd : 0) + 12 || a[1] > low - 16 || a[0] < (slim.matches ? 0 : s.cam.bd) || a[0] > W - 8) return false; const h = document.elementFromPoint(r.left + a[0], r.top + a[1]); return !h || !h.closest('a,button,.sheet,.list,.tb'); })); };
-  const share = s => (s.from < 0 ? 1 : sm(s.from, s.from + .2, q)) * (1 - sm(s.to - .2, s.to, q)); // two pictures on one real wall take turns
+  /* the example names a thing whose two ends are in view: a step of the stairs, else the opening before them */
+  const EG = [['laiptų pakopos galus', [-5.89, 9.95, .45], [-4.66, 9.95, .45]], ['angos kraštus', [-6.98, 7.31, 1.35], [-4.76, 7.31, 1.35]]];
+  const eg = s => { const r = stage.getBoundingClientRect(); return EG.find(e => e.slice(1).every(p => { const a = toScreen(s.cam, p); if (!a || a[1] < (slim.matches ? s.cam.bd : 0) + 12 || a[1] > low - up0 - 16 || a[0] < (slim.matches ? 0 : s.cam.bd) || a[0] > W - 8) return false; const h = document.elementFromPoint(r.left + a[0], r.top + a[1]); return !h || !h.closest('a,button,.sheet,.list,.tb'); })); };
+  const share = s => Math.abs(C.e[2] - POS[s.k][2]) > 2.4 ? 0 /* the other storey: not through a gap of the scan */ : (s.from < 0 ? 1 : sm(s.from, s.from + .2, q)) * (1 - sm(s.to - .2, s.to, q)); // two pictures on one real wall take turns
   function sheets(dt) { // which pictures are up, and how much of them
     let busy = false; const ease = (t, to) => { if (Math.abs(t.k - to) < .004) { t.k = to; return; } t.k += (to - t.k) * (1 - Math.exp(-dt * 14)); busy = true; };
     ST.forEach(s => { if (!s.sheet) return; ease(s.sheet, s.alt ? 0 : 1); s.sheet.a = s.fig.offsetWidth ? s.sheet.k * share(s) : 0; });
@@ -228,15 +231,16 @@ function stage24() {
   function legs() {
     LEG.length = 0;
     for (let i = 0; i < last; i++) {
-      const A = ST[i], B = ST[i + 1], ks = [A.k, ...B.way, B.k].filter((k, j, a) => !j || k !== a[j - 1]), P = ks.map(k => POS[k]), L = { ks, a: A.cam, b: B.cam, still: P.length < 2 };
+      const A = ST[i], B = ST[i + 1], Y = [{ k: A.k }, ...B.way, { k: B.k }].filter((w, j, a) => !j || !w.k || w.k !== a[j - 1].k), P = Y.map(w => (w.p || POS[w.k]).slice()), L = { ks: Y.filter(w => w.k).map(w => w.k), a: A.cam, b: B.cam, still: P.length < 2 };
+      P.forEach((p, j) => { if (p.length > 2) return; let n = j; while (P[n].length < 3) n++; p[2] = lerp(P[j - 1][2], P[n][2], 1 / (n - j + 1)); }); // a point of the path without a height of its own
       if (!L.still) { // smooth path through the scanner positions, equal steps
         const raw = [], at = [0]; for (let j = 0; j < P.length - 1; j++) { const p0 = P[j - 1] || P[j], p1 = P[j], p2 = P[j + 1], p3 = P[j + 2] || p2; for (let n = 0; n < 40; n++) { const t = n / 40, t2 = t * t, t3 = t2 * t; raw.push([0, 1, 2].map(c => .5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t3))); } } raw.push(P[P.length - 1].slice());
-        const len = [0]; for (let n = 1; n < raw.length; n++) len[n] = len[n - 1] + Math.hypot(raw[n][0] - raw[n - 1][0], raw[n][1] - raw[n - 1][1]); const T = len[len.length - 1]; P.forEach((_, j) => { at[j] = len[Math.min(raw.length - 1, j * 40)] / T; });
+        const len = [0]; for (let n = 1; n < raw.length; n++) len[n] = len[n - 1] + Math.hypot(raw[n][0] - raw[n - 1][0], raw[n][1] - raw[n - 1][1], raw[n][2] - raw[n - 1][2]); const T = len[len.length - 1]; at.length = 0; P.forEach((_, j) => { if (Y[j].k) at.push(len[Math.min(raw.length - 1, j * 40)] / T); });
         const pos = u => { const g = clamp(u, 0, 1) * T; let n = 1; while (n < len.length - 1 && len[n] < g) n++; const t = (g - len[n - 1]) / (len[n] - len[n - 1] || 1); return [0, 1, 2].map(c => lerp(raw[n - 1][c], raw[n][c], t)); };
         let y = A.cam.yaw, turn = 0; const hd = [], one = wrap(B.cam.yaw - y); for (let n = 0; n <= 60; n++) { const u = n / 60, a = pos(u - .02), b = pos(u + .1), h = Math.atan2(b[0] - a[0], b[1] - a[1]); turn += Math.abs(wrap(h - y)); y += wrap(h - y); hd.push(y); } turn += Math.abs(wrap(B.cam.yaw - y));
         if (P.length < 3 && turn - Math.abs(one) > 1.4) for (let n = 0; n <= 60; n++) hd[n] = A.cam.yaw + one * sm(0, 1, n / 60); /* a short way with much turning: keep looking at the walls */ else for (let r = 0; r < 14; r++) for (let n = 1; n < 60; n++) hd[n] = (hd[n - 1] + 2 * hd[n] + hd[n + 1]) / 4;
-        L.hd = u => { const g = clamp(u, 0, 1) * 60, n = Math.min(59, g | 0); return lerp(hd[n], hd[n + 1], g - n); }; L.pos = pos; L.at = at; L.y2 = hd[60] + wrap(B.cam.yaw - hd[60]);
-        L.vh = clamp(.55 + T * .13, .8, 1.5); L.sec = clamp(1 + T * .2, 1.4, 2.7);
+        L.hd = u => { const g = clamp(u, 0, 1) * 60, n = Math.min(59, g | 0); return lerp(hd[n], hd[n + 1], g - n); }; L.pos = pos; L.at = at; L.y2 = hd[60] + wrap(B.cam.yaw - hd[60]); if (B.tn && (L.y2 - hd[60]) * B.tn < 0) L.y2 += B.tn * TAU;
+        L.vh = clamp(.55 + T * .13, .8, 1.9); L.sec = clamp(1 + T * .24, 1.4, 4.4);
       } else { L.y2 = A.cam.yaw + wrap(B.cam.yaw - A.cam.yaw + .001); const a = Math.abs(L.y2 - A.cam.yaw) / TAU; L.vh = clamp(.3 + a * 1.2, .45, .9); L.sec = .9 + a * 1.8; }
       LEG.push(L);
     }
@@ -247,7 +251,7 @@ function stage24() {
     const L = LEG[i], a = L.a, b = L.b, mix = (x, y, m) => x * Math.pow(y / x, m), bd = lerp(a.bd, b.bd, a.bd < b.bd ? sm(.1, .46, t) : sm(.5, .86, t)); /* the border makes room before the longer text comes, and closes up after it has gone */
     if (L.still) { const m = sm(0, 1, t); return { e: a.e, yaw: lerp(a.yaw, L.y2, m), f: mix(a.f, b.f, m) * (1 - Math.sin(m * PI) * .12), cx: lerp(a.cx, b.cx, m), cy: lerp(a.cy, b.cy, m), bd, list: [[S.k, 1]], rest: -1 }; }
     const u = sm(.05, .96, t), m1 = sm(0, .32, t), m2 = sm(.66, 1, t), s = slim.matches, w = s ? W : W - bd, h = s ? H - bd : H, fw = Math.max(w * .72, h * .7), mx = s ? W / 2 : bd + w / 2, my = H - h * .53, e = L.pos(u); let j = 0; while (j < L.at.length - 2 && L.at[j + 1] < u) j++;
-    const x = sm(.22, .78, (u - L.at[j]) / (L.at[j + 1] - L.at[j]));
+    const x = sm(...ST[i + 1].mix, (u - L.at[j]) / (L.at[j + 1] - L.at[j]));
     return { e, yaw: lerp(lerp(a.yaw, L.hd(u), sm(0, .3, t)), L.y2, m2), f: mix(mix(a.f, fw, m1), b.f, m2), cx: lerp(lerp(a.cx, mx, m1), b.cx, m2), cy: lerp(lerp(a.cy, my, m1), b.cy, m2), bd, list: [[L.ks[j], 1 - x], [L.ks[j + 1], x]], rest: -1 };
   }
 
@@ -265,7 +269,7 @@ function stage24() {
   function go(i) { if (!walk) return; i = clamp(i, 0, last); if (Math.abs(q - i) > 2.2) { q = i + (q > i ? .42 : -.42); vel = off = 0; cv.animate([{ opacity: 0 }, { opacity: 1 }], 420); } scrollTo({ top: yOf(i), behavior: 'instant' }); aim = i; auto = 1; kick(); }
 
   /* ---------- measuring: columns of the room change one after another, as the scanner turns ---------- */
-  const SW = [], left = c => slim.matches ? 0 : c.bd, inside = (x, y, c) => (slim.matches ? y : x) > c.bd && y < H, span = c => [c.yaw + Math.atan2(left(c) - c.cx, c.f), c.yaw + Math.atan2(W - c.cx, c.f)], colOf = a => ((a / TAU - .0625) % 1 + 1) % 1 * NC;
+  const SW = [], left = c => slim.matches ? 0 : c.bd, inside = (x, y, c) => (slim.matches ? y : x) > c.bd && y < H, span = c => [c.yaw + Math.atan2(left(c) - c.cx, c.f), c.yaw + Math.atan2(W - c.cx, c.f)], colOf = a => ((a / TAU) % 1 + 1) % 1 * NC;
   function flags(p) { const h = {}; for (let i = 0; i < NC; i++) h[p.col[i * 2]] = 1; p.has = h; p.dirty = true; }
   function fill(p, code) { for (let i = 0; i < NC; i++) p.col[i * 2] = code; p.when = p.when || new Float64Array(NC); p.sig = code; flags(p); }
   function paint(p, a, b, code, t) { const n = Math.max(1, Math.round((b - a) / TAU * NC)), c = Math.floor(colOf(a)); for (let i = 0; i <= n; i++) { const j = (c + i) % NC; if (code == null) p.when[j] = t; else if (p.col[j * 2] !== code) { p.col[j * 2] = code; p.when[j] = t; } } p.live = Math.max(p.live || 0, t); flags(p); }
@@ -287,17 +291,10 @@ function stage24() {
   function settled() { stage.classList.add('done'); dimsFor(clamp(Math.round(q), 0, last)); }
 
   /* ---------- true distances ---------- */
-  /* walls and window panes of the rooms (u, v, u, v…). The laser goes through glass and bounces off black lacquer: a point behind the wall is not in the room, so it is put back on the pane, or on the front of the piano and of the toaster */
-  const WALLS = [[-1, -1.35, -1, -7.32, -2.33, -7.32, -2.38, -7.9, -3.17, -8.99, -3.4, -9.1, -5, -9.1, -5.4, -8.9, -5.75, -8.75, -6.05, -8.45, -6.35, -7.88, -6.45, -7.33, -7.76, -7.33, -7.76, -6.3, -7.96, -6.2, -7.96, -4.42, -7.76, -4.34, -7.76, -2.8, -7.96, -2.72, -7.96, -1.04, -7.76, -.95, -7.76, .62, -1, .62, -1, .45],
-    [-2.8, 1.6, -2.8, .86, -8.34, .86, -8.34, 1.9, -8.52, 2, -8.52, 3.72, -8.34, 3.85, -8.34, 4.66, -2.8, 4.66, -2.8, 2.55], [-2.69, 2.62, -2.69, 5.42, -1, 5.42, -1, 2.62],
-    [-.8, 2.62, -.8, 4.32, -.5, 4.36, -.5, 5.05, -.8, 5.2, -.8, 7.75, 1.72, 7.75, 1.72, 5, 1.46, 4.4, 1.72, 4.3, 1.72, 3.2, 1.95, 3.12, 1.95, 3.3, 6.22, 3.3, 6.22, 2.76, 6.44, 2.7, 6.44, 1.5, 6.17, 1.44, 6.17, .85, 1.95, .85, 1.95, 2.26, 1.72, 2.2, 1.72, 1.02, 1.46, 1, 1.46, .48, 1.72, .44, 1.72, -2.66, -.8, -2.66, -.8, -1.3]];
-  const GLOSS = [[-1.41, -1.65, -1.41, -3.1], [-1.21, 3.45, -1.21, 3.8]];
-  const reach = (ws, e, s, k) => { let m = 99; ws.forEach(w => { for (let i = 0; i < w.length - 2; i += 2) { const x = w[i] - e[0], y = w[i + 1] - e[1], a = w[i + 2] - w[i], b = w[i + 3] - w[i + 1], n = s * b - k * a, t = (x * b - y * a) / n, q = (x * k - y * s) / n; if (t > .3 && t < m && q >= 0 && q <= 1) m = t; } }); return m; };
   function pick(x, y, c) {
     const p = R.P[here().k]; if (!p || !p.ready || c.rest < 0 || !inside(x, y, c)) return null; const s = Math.sin(c.yaw), k = Math.cos(c.yaw), X = (x - c.cx) / c.f, Y = (c.cy - y) / c.f, d = [s + X * k, k - X * s, Y], n = Math.hypot(...d), az = Math.atan2(d[0], d[1]), el = Math.asin(Y / n);
-    const u = ((az / TAU - .0625) % 1 + 1) % 1 * 1024 - .5, v = (.5 - el / PI) * 512 - .5, a = Math.floor(u), b = clamp(Math.floor(v), 0, 510), fx = u - a, fy = v - b, g = (i, j) => p.D[(b + j) * 1024 + ((a + i) % 1024 + 1024) % 1024];
-    let D = p.B[b * 1024 + (a % 1024 + 1024) % 1024] ? g(Math.round(fx), Math.round(fy)) : 1 / lerp(lerp(1 / g(0, 0), 1 / g(1, 0), fx), lerp(1 / g(0, 1), 1 / g(1, 1), fx), fy);
-    const hz = Math.hypot(d[0], d[1]) / n, sa = Math.sin(az), ca = Math.cos(az), wl = reach(WALLS, c.e, sa, ca); if (D * hz > wl + .15) D = Math.min(wl, reach(GLOSS, c.e, sa, ca)) / hz; // never outside the room
+    const u = ((az / TAU) % 1 + 1) % 1 * 1024 - .5, v = (.5 - el / PI) * 512 - .5, a = Math.floor(u), b = clamp(Math.floor(v), 0, 510), fx = u - a, fy = v - b, g = (i, j) => p.D[(b + j) * 1024 + ((a + i) % 1024 + 1024) % 1024];
+    const D = p.B[b * 1024 + (a % 1024 + 1024) % 1024] ? g(Math.round(fx), Math.round(fy)) : 1 / lerp(lerp(1 / g(0, 0), 1 / g(1, 0), fx), lerp(1 / g(0, 1), 1 / g(1, 1), fx), fy);
     return { P: [c.e[0] + d[0] / n * D, c.e[1] + d[1] / n * D, c.e[2] + d[2] / n * D], r: D, az, p };
   }
   const NS = 'http://www.w3.org/2000/svg', DL = [], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), tell = d => { const l = far(d.a, d.b); d.t.textContent = d.live && l < .03 ? 'Dabar antra vieta' : TM.num(l, 2) + ' m'; };
@@ -306,7 +303,7 @@ function stage24() {
   function dimsFor(i) { if (own === i || DL.some(d => d.st === i)) return; undim(d => d.st != null); ST[i].dims.forEach((v, n) => dim(v.slice(0, 3), v.slice(3, 6), { st: i, wait: n * 260 })); }
   function drawDims(c, t) {
     let busy = false; const f = v => v.toFixed(1), x0 = left(c), y0 = slim.matches ? c.bd : 0;
-    DL.forEach(d => { const k = d.live ? 1 : clamp((t - d.t0 - (d.wait || 0)) / 520, 0, 1), A = toScreen(c, d.a), Z = toScreen(c, d.b); if (k < 1) busy = true; const ok = A && Z && k > 0 && (d.st == null || (Math.abs(q - d.st) < .5 && Math.max(A[1], Z[1]) < low - (slim.matches ? 44 : 24))) /* a sample stands only where the thing under it is seen */ && Math.max(A[0], Z[0]) > x0 + 30 && Math.min(A[0], Z[0]) < W - (Math.abs(A[0] - Z[0]) < 9 ? 46 : 8) && Math.max(A[1], Z[1]) > y0 + 8 && Math.min(A[1], Z[1]) < H - 10; d.g.style.display = ok ? '' : 'none'; d.t.style.visibility = ok ? 'visible' : 'hidden'; if (!ok) return;
+    DL.forEach(d => { const k = d.live ? 1 : clamp((t - d.t0 - (d.wait || 0)) / 520, 0, 1), A = toScreen(c, d.a), Z = toScreen(c, d.b); if (k < 1) busy = true; const ok = A && Z && k > 0 && (d.st == null || (Math.abs(q - d.st) < .5 && Math.max(A[1], Z[1]) < low - (q < .5 ? up0 : 0) - (slim.matches ? 34 : 12))) /* a sample stands only where the thing under it is seen */ && Math.max(A[0], Z[0]) > x0 + 30 && Math.min(A[0], Z[0]) < W - (Math.abs(A[0] - Z[0]) < 9 ? 34 : 8) && Math.max(A[1], Z[1]) > y0 + 8 && Math.min(A[1], Z[1]) < H - 10; d.g.style.display = ok ? '' : 'none'; d.t.style.visibility = ok ? 'visible' : 'hidden'; if (!ok) return;
       const e = 1 - Math.pow(1 - k, 3), B = [lerp(A[0], Z[0], e), lerp(A[1], Z[1], e)], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1, n = -dy / l * 8, m = dx / l * 8, p = `M${f(A[0])} ${f(A[1])}L${f(B[0])} ${f(B[1])}M${f(A[0] - n)} ${f(A[1] - m)}l${f(2 * n)} ${f(2 * m)}M${f(B[0] - n)} ${f(B[1] - m)}l${f(2 * n)} ${f(2 * m)}`;
       d.g.children[0].setAttribute('d', p); d.g.children[1].setAttribute('d', p); const wd = d.t.offsetWidth / 2 + 6, up = Math.hypot(Z[0] - A[0], Z[1] - A[1]) < 2 * wd && Math.abs(Z[1] - A[1]) < 40 ? 24 : 0; d.t.style.transform = `translate(${f(clamp((A[0] + Z[0]) / 2, x0 + wd, W - wd))}px,${f(clamp((A[1] + Z[1]) / 2 - up, y0 + 16, H - 16))}px) translate(-50%,-50%)`; });
     return busy;
@@ -316,10 +313,11 @@ function stage24() {
   function texts(c) {
     const s = Math.sin(c.yaw), k = Math.cos(c.yaw), rest = c.rest >= 0 && Math.abs(off) < 1e-4;
     ST.forEach((S, i) => {
-      const dq = q - i, o = !walk ? 1 : dq < 0 ? sm(-.54, -.48, dq) : 1 - sm(.44, .5, dq); /* there is always one to read */ if (S.vis !== o) { S.el.style.opacity = o; S.vis = o; S.el.classList.toggle('on', o > .5); } if (!S.link || !o) return;
-      const st = S.fig.style; if (S.link && slim.matches) S.link.style.visibility = rest ? '' : 'hidden'; if (slim.matches || (rest && c.rest === i)) { if (st.transform) st.transform = st.visibility = ''; return; }
+      const dq = q - i, o = !walk ? 1 : dq < 0 ? sm(-.54, -.48, dq) : 1 - sm(.44, .5, dq); /* there is always one to read */ if (S.vis !== o) { S.el.style.opacity = o; S.vis = o; S.el.classList.toggle('on', o > .5); } if (!(S.link || S.list) || !o) return;
+      const st = S.fig.style; if (S.link && slim.matches) S.link.style.visibility = rest ? '' : 'hidden'; if (slim.matches || (rest && c.rest === i)) { if (st.transform) st.transform = st.visibility = st.clipPath = ''; return; }
       const x = S.p0[0] - c.e[0], y = S.p0[1] - c.e[1], uz = S.p0[2] - c.e[2], z0 = x * s + y * k, rx = x * k - y * s, zx = (S.r[0] * s + S.r[1] * k) / S.sc, xx = (S.r[0] * k - S.r[1] * s) / S.sc; if (z0 < .12 || z0 + S.fig.offsetWidth * zx < .12) { st.visibility = 'hidden'; return; }
       const n = 1 / z0, X = c.cx - S.at[0], Y = c.cy - S.at[1], F = c.f, m = [X * zx + F * xx, Y * zx, 0, zx, 0, F / S.sc, 0, 0, 0, 0, 1, 0, X * z0 + F * rx, Y * z0 - F * uz, 0, z0].map((v, j) => j === 10 ? 1 : +(v * n).toPrecision(7)); st.visibility = ''; st.transform = `matrix3d(${m})`;
+      if (S.list) { const b = c.bd - S.at[0], l = (b * m[15] - m[12]) / (m[0] - b * m[3]); st.clipPath = l > 0 ? `inset(-99px -99px -99px ${l.toFixed(1)}px)` : ''; } // upright lines stay upright: the border cuts the list along one of its own upright lines, so it never lies over the text
     });
   }
 
@@ -370,7 +368,7 @@ function stage24() {
 
   /* ---------- where we are ---------- */
   function nav() {
-    const i = clamp(Math.round(q), 0, last); if (me) me.setAttribute('transform', `translate(${(C.e[0] * 100).toFixed(1)} ${(-C.e[1] * 100).toFixed(1)}) rotate(${(C.yaw / RAD).toFixed(1)})`); if (i === shown) return; shown = i; own = -1; links.forEach(a => +a.dataset.go === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); ahead(i); show(ST[i], null); caption(ST[i]);
+    const i = clamp(Math.round(q), 0, last); if (me) me.setAttribute('transform', `translate(${(C.e[0] * 100 + (C.e[2] > 4.2 ? +me.dataset.up : 0)).toFixed(1)} ${(-C.e[1] * 100).toFixed(1)}) rotate(${(C.yaw / RAD).toFixed(1)})`); /* on the stairs the mark goes over to the plan of the second floor */ if (i === shown) return; shown = i; own = -1; links.forEach(a => +a.dataset.go === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); ahead(i); show(ST[i], null); caption(ST[i]);
     if (nx) { const n = ST[i + 1]; nx.href = '#' + (n ? n.el.id : 'uzklausa'); if (n) nx.dataset.go = i + 1; else delete nx.dataset.go; $('b', nx).textContent = n ? n.name : 'Užklausa'; }
   }
   document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a && walk && root.matches('.live')) { e.preventDefault(); go(+a.dataset.go); } });
@@ -391,7 +389,7 @@ function stage24() {
   const big = k => !ph && ST.some(s => s.k === k);
   function get(k) { const was = R.P[k], w = R.load(k, big(k)); if (!was) w.then(p => { fill(p, k === ST[0].k && first ? NONE : FAR); if (k === ST[0].k) idleAt = now() + (walk && !ph ? 500 : 150); dirty = 2; kick(); }).catch(() => { }); return w; }
   const pic = s => { if (!s.near) { s.near = true; if (s.fig && s.fig.offsetWidth) hang(s, s.b % 180 ? 0 : 1); } };
-  async function ahead(i) { for (let j = i; j <= Math.min(last, i + 2); j++) { if (j > i) for (const k of ST[j].way) await get(k); await get(ST[j].k); pic(ST[j]); } }
+  async function ahead(i) { for (let j = i; j <= Math.min(last, i + 2); j++) { if (j > i) for (const w of ST[j].way) if (w.k) await get(w.k); await get(ST[j].k); pic(ST[j]); } }
   cv.addEventListener('webglcontextlost', () => { on = false; root.classList.remove('live'); root.classList.add('no-gl'); if (walk) walk.style.height = ''; ST.forEach(s => { s.el.style.opacity = ''; if (s.fig) s.fig.style.transform = s.fig.style.visibility = ''; s.el.classList.remove('painted'); }); }); // the calm version is always there
   layout(); if (TM24.start) TM24.start(); pic(here()); get(here().k).then(() => ahead(clamp(Math.round(q), 0, last)));
   document.fonts && document.fonts.ready.then(() => { layout(); kick(); });

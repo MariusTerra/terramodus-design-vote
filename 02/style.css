@@ -13,7 +13,7 @@ h1,h2{letter-spacing:-.02em}
 .duos{display:grid;gap:var(--sp)}
 .duo-h{display:flex;justify-content:space-between;align-items:baseline;gap:30px;margin-bottom:16px;border-top:3px solid var(--fg);padding-top:16px}.duo-h p{color:var(--mut)}
 .duo h2{font-size:clamp(28px,3.2vw,44px)}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:3px}.pair img{width:100%;aspect-ratio:3/2;object-fit:cover}.pair figure{overflow:hidden}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:3px}.pair img{width:100%;aspect-ratio:3/2;object-fit:cover}.pair figure{overflow:hidden}.pair img[src*="/pastatas-"]{object-fit:contain;background:#fff}.duo#breziniai .pair{grid-template-columns:1fr 1fr}.duo#breziniai .pair img{height:clamp(200px,32vw,440px)}
 .duo:nth-child(even) .pair{grid-template-columns:2fr 3fr}.duo:nth-child(odd) .pair{grid-template-columns:3fr 2fr}.pair img{aspect-ratio:auto;height:clamp(200px,30vw,400px)}
 .duo ul{columns:3;column-gap:var(--gap);margin-top:18px}.duo li{break-inside:avoid}.duo li a{display:block;padding:9px 0;font-size:19px;font-weight:700;text-decoration:none}.duo li a:hover{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px}
 .wk{padding-top:var(--sp)}.wk h2{margin-bottom:22px}.wk ul{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.wk a{display:block;height:100%;background:#101214;color:#fff;text-decoration:none;padding:28px 26px 34px}.wk b{display:block;font-size:25px;line-height:1.15;margin-bottom:12px;color:#FF8A4D}.wk a:hover b{text-decoration:underline}

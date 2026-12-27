@@ -7,7 +7,7 @@
 
   /* 1. the live panel: the mint line on top is the handle. --v = position in steps, --f = 0…1; everything else is CSS */
   $('[data-live]').forEach(el => {
-    const r = one('input[type=range]', el), out = one('output', el), n = +r.max, names = $('.hl li b', el).map(x => x.textContent), sets = $('[data-s]', el), lvl = one('.lvl b', el), free = el.dataset.free, gs = one('.gs', el), D = el.dataset.d ? JSON.parse(el.dataset.d) : null;
+    const r = one('input[type=range]', el), out = one('output', el), n = +r.max, names = $('.hl li b', el).map(x => x.textContent), _ = el.dataset.live === 'spl' && names.reverse(), sets = $('[data-s]', el), lvl = one('.lvl b', el), free = el.dataset.free, gs = one('.gs', el), D = el.dataset.d ? JSON.parse(el.dataset.d) : null;
     let v = +r.value, goal = v, raf = 0, t0 = 0, cur = -1;
     const lis = $('.hl li', el); let step = 1, near = lis.map(() => 0); const size = () => { const k = one('.kn1', el).offsetWidth; step = (el.clientWidth - k) / n; near = lis.map(q => free && free !== 'nav' ? 0 : k / 2 + one('b', q).offsetWidth / 2 + 6); }; size(); addEventListener('resize', () => { size(); show(v); });
     const show = x => {
@@ -18,7 +18,7 @@
         const W = el.clientWidth, L = gs.offsetWidth, kw = one('.kn1', el).offsetWidth, f = x / n, at = f * (L - W) + kw / 2 + (W - kw) * f, u = at / L; let s;
         if (D) { const d = D[Math.floor(u * D.length) % D.length]; s = d ? TM.num(d / 1000, 2) + ' m' : '– m'; } else s = Math.round(u * 1000) + ' m'; if (out.textContent !== s) out.textContent = s;
       }
-      if (lvl && x > n - 1) lvl.textContent = '+' + TM.num(Math.max(0, (7.62 * (x - n + 1) - .16)), 2);
+      if (lvl && x > n - 1) { const z = 9.46 * (x - n + 1) - 1.08; lvl.textContent = (z < 0 ? '−' : '+') + TM.num(Math.abs(z), 2); } /* the drawing is 9,46 m high and starts 1,08 m below the floor */
     };
     const run = t => { const dt = Math.min(.05, (t - (t0 || t)) / 1000 || .016); t0 = t; const d = goal - v; if (Math.abs(d) < .003) { show(goal); raf = t0 = 0; return; } show(v + d * (1 - Math.pow(.0009, dt))); raf = requestAnimationFrame(run); };
     const go = x => { goal = clamp(x, 0, n); r.value = goal; if (calm) show(goal); else if (!raf) raf = requestAnimationFrame(run); };

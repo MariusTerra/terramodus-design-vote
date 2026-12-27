@@ -51,66 +51,73 @@
   });
   addEventListener('load', house); addEventListener('resize', house); subs.push(() => requestAnimationFrame(house)); house();
 
-  /* ---- the scanned wall: every dot is one measured point. It opens small, as a wall with a window; one button lets the same wall grow to its real size. The eye of the visitor is half a metre in front of the screen */
-  const wallData = () => wallData.p = wallData.p || zip('../duom/d29/siena.bin', b => { // sorted by colour: 5 depths of 8 tones, then the white sheet, then what stands out of the wall
-    const n = new DataView(b).getUint32(0, true), a = i => new Int16Array(b.slice(4 + i * 2 * n, 4 + (i + 1) * 2 * n)), X = a(0), Y = a(1), Z = a(2), t = new Uint8Array(b, 4 + 6 * n), L = Array.from({ length: 50 }, () => []);
-    for (let i = 0; i < n; i++) { const v = (t[i] & 127) / 127, e = q => Math.min(7, clamp(q, 0, 1) * 8 | 0); L[Z[i] > 400 ? v > .55 ? 49 : 48 : t[i] & 128 ? 40 + e((v - .32) * 2.6) : Math.min(4, clamp(-Z[i] / 1900, 0, 1) * 5 | 0) * 8 + e(v * 1.7)].push(i); }
-    return { n, X, Y, Z, L };
+  /* ---- the scanned wall: every dot is one measured point. It opens small, as a whole window with its columns and garland; one button lets it grow to its real size. The eye of the visitor is half a metre in front of the screen.
+     The file: gzip(length of the text, JSON: colours, filled parts, blocks; the blocks). In a block the points stand in rows, each as a step from the one before. */
+  const scene = u => scene[u] = scene[u] || zip(`../duom/d29/${u}.bin`, b => {
+    let p = 4 + new DataView(b).getUint32(0, true), o = 0; const m = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, p - 4))), n = m.b.reduce((s, h) => s + h[0], 0), F = () => new Float32Array(n), X = F(), Y = F(), Z = F(), R = F(), L = m.k.map(k => k.map(() => []));
+    const get = (T, n) => { const a = new T(b, p, n); p += a.byteLength; return a; }, part = (v, a, w) => clamp((v - a) / w, 0, 1);
+    m.b.forEach(([n, rows, rh, q, qz, x0, y0, l1, l2], j) => {
+      const c = get(Uint16Array, rows), a1 = get(Uint16Array, l1), a2 = get(Uint16Array, l2), [dx, dy, dz, t] = [1, 1, 1, 1].map(() => get(Uint8Array, n)), s = m.s[m.c[j]]; p += p % 2; let i = 0, u = 0, v = 0;
+      c.forEach((k, r) => { for (let x = x0, z = 0; k--; i++, o++) {
+        const e = dz[i] > 254 ? a2[v++] : dz[i]; x += dx[i] > 254 ? a1[u++] : dx[i]; z += e & 1 ? -(e + 1) / 2 : e / 2; X[o] = x * q; Y[o] = (y0 + r * rh + dy[i]) * q; Z[o] = z * qz;
+        const d = Math.hypot(X[o], Y[o]); R[o] = s[7] * (s[0] + s[1] * part(d, s[2], s[3]) + s[4] * part(d, s[5], s[6])); L[m.c[j]][t[i]].push(o); // a dot is as large as the room between the points there
+      } });
+    });
+    return { n, X, Y, Z, R, f: m.f, L: [2, 0, 1].flatMap(c => L[c].map((i, q) => [m.k[c][q], i])) }; // what is deep comes first, then the wall, then what stands out of it; in each the dark dots first
   });
-  const tone = i => { // the deeper, the darker: that is how a wall, a window and its bars are read at once
-    if (i > 39) { const v = i > 48 ? 255 : i > 47 ? 10 : Math.round(10 + 245 * (i - 40) / 7); return `rgb(${v},${v},${v})`; }
-    const d = (i >> 3) / 4, t = (i % 8 + .5) / 8, f = (a, b, c, e) => Math.round(lerp(lerp(a, b, t), lerp(c, e, t), d)); return `rgb(0,${f(84, 143, 17, 51)},${f(69, 117, 15, 42)})`;
-  };
   $('[data-wall]').forEach(async el => {
-    const fig = el.closest('.ex'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), sh = el.querySelector('.sheet'), fs = el.querySelector('.fs'), o = el.dataset, nums = v => v.split(',').map(Number);
-    const [ax, ay, pu, pv] = nums(phone ? o.atp : o.at), ms = nums(phone ? o.mp : o.m), [ox, oy, oz] = o.front ? nums(o.front) : [0, 0, 0], z1 = o.front && phone ? .5 : 1; // on a phone the pipe is shown in a half of its size
-    let W = 0, H = 0, r = 1, m = ms[0], near = false, k = 0, k0 = 0, t0 = 0, c0 = [0, 0], c1 = [0, 0], ex = null, ey = 0, tx = null, ty = null, req = 0, seen = true, d = null, hit = null;
+    const fig = el.closest('.ex'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), fs = el.querySelector('.fs'), wd = el.querySelector('.wd'), sb = el.querySelector('.sb'), g = JSON.parse(el.dataset.g), M = [5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 35, 40, 50, 60];
+    let W = 0, H = 0, r = 1, m = M[0], near = false, k = 0, k0 = 0, t0 = 0, c0 = [0, 0], c1 = [0, 0], mid = null, own = null, led = null, ex = null, ey = 0, tx = null, ty = null, req = 0, seen = true, d = null, hit = null, pull = null;
     const size = () => {
       W = el.clientWidth; H = el.clientHeight; if (!W) return; r = dpr(); cv.width = W * r; cv.height = H * r;
-      const covers = v => 1150 * mm / v >= H && (o.front ? 1226 : 1780) * mm / v >= W; m = ms.find(v => covers(v) && 297 * mm / v <= H * .92) || ms.find(covers) || ms[ms.length - 1]; const s = mm / m;
-      let sx = pu * W - ax * s; const e = 105 * s + 12; if (Math.abs(sx) < e) sx = e + (ax + 45) * s < W ? e : -e; // the paper stands in the window whole or not at all
-      c0 = [clamp(sx, W - 896 * s, 886 * s), clamp(pv * H + ay * s, H - 536 * s, 552 * s)];
-      const all = W > 210 * mm + 100, l = all ? (W + 210 * mm) / 2 : W - 52, big = (v, room) => [v, 200, 150, 100, 50, 20].find(q => q <= v && q * mm <= room); c1 = o.front ? [W / 2 - ox * mm * z1, H / 2 + oy * mm * z1] : [l - 105 * mm, 54 + 148.5 * mm]; // the upper right corner of the sheet stands in the window
-      el.style.setProperty('--sm', m); el.style.setProperty('--cx', c0[0] + 'px'); el.style.setProperty('--cy', c0[1] + 'px'); $('[data-mn]', fig).forEach(e => { e.textContent = m; });
-      if (sh) { sh.style.left = c1[0] - 105 * mm + 'px'; sh.style.top = c1[1] - 148.5 * mm + 'px'; const lx = all ? 210 : big(210, l - 14), ly = big(297, H - 66); sh.style.setProperty('--lx', lx); sh.style.setProperty('--ly', ly); sh.querySelector('.dh').dataset.t = lx + ' mm'; sh.querySelector('.dv').dataset.t = ly + ' mm'; sh.querySelector('.dl').textContent = all && ly === 297 ? 'A4 lapas' : 'A4 lapo kampas'; const b = fs.offsetWidth, x = c0[0] + 105 * s + 10; fs.style.left = (x + b > W - 6 ? c0[0] - 105 * s - 10 - b : x) + 'px'; fs.style.top = Math.max(8, c0[1] - 148.5 * s) + 'px'; }
+      const fit = v => M.find(q => v[2] * mm / q <= W && v[3] * mm / q <= H), v = g.v.find(v => fit(v) <= v[4]) || g.v[g.v.length - 1], s = mm / (m = fit(v) || 60), w = W / mm, h = H / mm; // the largest part of the window that fits whole, in the largest round scale
+      c0 = [W / 2 - v[0] * s, H / 2 + v[1] * s]; $('[data-mn]', fig).forEach(e => { e.textContent = m; });
+      mid = own || (phone ? g.p : g.c || [w < g.w + 40 ? g.w / 2 + 20 - w / 2 : 0, h < g.h + 40 ? g.h / 2 + 18 - h / 2 : 0]); put(); // in 1:1 the medallion stands in the middle; if it does not fit, its upper right edge stays in view
+      if (fs) { const [a, b, x, y, c] = g.l, fw = fs.offsetWidth, fh = fs.offsetHeight, fx = Math.min(c0[0] + a * s, W - fw - 8), fy = clamp(c0[1] - b * s - fh / 2, 8, H - fh - 8); fs.style.left = fx + 'px'; fs.style.top = fy + 'px'; led = fw ? [c0[0] + x * s > fx + fw ? fx + fw : fx, fy + fh / 2, x, y, c] : null; }
       ask();
     };
-    const place = () => { const a = mm / m, b = mm * z1, s = Math.exp(lerp(Math.log(a), Math.log(b), k)), u = (s - a) / (b - a); return [s, lerp(c0[0], c1[0], u), lerp(c0[1], c1[1], u), oz * u, u]; }; // one place of the wall stays still while the scale changes
+    const put = () => { // where 1:1 stands, and its dimension: the whole width if it is in the window, otherwise a scale of whole centimetres
+      c1 = [W / 2 - mid[0] * mm, H / 2 + mid[1] * mm]; const a = g.w / 2 * mm, whole = c1[0] - a > 12 && c1[0] + a < W - 12 && c1[1] < H - 90, y = Math.max(0, c1[1]);
+      wd.hidden = !whole; sb.hidden = whole; Object.assign(wd.style, { left: c1[0] - a + 'px', width: 2 * a + 'px', top: y + 'px', height: Math.min(H - 34, c1[1] + g.h / 2 * mm + 36) - y + 'px' });
+      const n = W > 130 * mm ? 100 : 50; sb.style.setProperty('--n', n); sb.firstElementChild.textContent = n + ' mm';
+    };
+    const place = () => { const a = mm / m, b = mm, s = Math.exp(lerp(Math.log(a), Math.log(b), k)), u = (s - a) / (b - a); return [s, lerp(c0[0], c1[0], u), lerp(c0[1], c1[1], u), g.z * u, u]; }; // one place of the wall stays still while the scale changes
     const draw = now => {
       req = 0; if (!d || !W) return;
       if (t0) { const q = clamp((now - t0) / 1100, 0, 1); k = lerp(k0, +near, ease(q)); if (q < 1) ask(); else { t0 = 0; k = +near; el.classList.toggle('at1', near); } }
       const [s, qx, qy, z, u] = place(), E = (phone ? 380 : 620) * mm, gx = tx == null || calm ? W / 2 : tx, gy = calm ? H / 2 : tx == null ? clamp(innerHeight / 2 - el.getBoundingClientRect().top, -H, 2 * H) : ty;
       if (ex == null || calm) { ex = gx; ey = gy; } else { const q = tx == null && phone ? 1 : .16; ex += (gx - ex) * q; ey += (gy - ey) * q; if (Math.abs(gx - ex) + Math.abs(gy - ey) > .6) ask(); }
-      const R = Math.max(.75, 2.95 * s * lerp(1.25, 1, u)), arc = R * r > 1.7, X = d.X, Y = d.Y, Z = d.Z;
+      const { X, Y, Z, R } = d, P = (x, y, h) => { const f = E / (E - (h - z) * s); return [ex + (qx + x * s - ex) * f, ey + (qy - y * s - ey) * f]; };
       ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, W, H);
-      const P = (a, b, w, h, d) => { const f = E / (E - (d - z) * s); return [ex + (qx + a * s - ex) * f, ey + (qy - b * s - ey) * f, w * s * f, h * s * f]; }; // a rectangle d mm in front of the wall
-      ctx.fillStyle = '#A6F1E3'; ctx.fillRect(...P(-105, 148.5, 210, 297, 0)); ctx.fillStyle = '#00483B'; ctx.fillRect(...P(0, 116, 85, 85, 0)); ctx.fillRect(...P(-85, 31, 85, 85, 0)); // the sheet itself lies under its points: paper and the two black squares of the target
-      for (let l = 0; l < 50; l++) {
-        if (l === 40) { ctx.fillStyle = '#A6F1E3'; ctx.fillRect(...P(675, 560, 85, 1102, 102)); } // so does the face of the downpipe: 85 mm wide, 102 mm in front of the wall
-        ctx.fillStyle = tone(l); ctx.beginPath();
-        for (const i of d.L[l]) {
-          const f = E / (E - (Z[i] / 10 - z) * s), x = ex + (qx + X[i] / 10 * s - ex) * f; if (x < -R || x > W + R) continue; const y = ey + (qy - Y[i] / 10 * s - ey) * f; if (y < -R || y > H + R) continue;
-          const q = R * f; if (arc) { ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, 6.2832); } else ctx.rect(x - q, y - q, 2 * q, 2 * q);
+      for (const [c, h, p] of d.f) { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < p.length; i += 2) ctx.lineTo(...P(p[i], p[i + 1], h)); ctx.fill(); } // openings and the bodies of the columns lie under their points
+      for (const [c, l] of d.L) {
+        ctx.fillStyle = c; ctx.beginPath();
+        for (const i of l) {
+          const f = E / (E - (Z[i] - z) * s), q = Math.max(.75, R[i] * s * f), x = ex + (qx + X[i] * s - ex) * f; if (x < -q || x > W + q) continue; const y = ey + (qy - Y[i] * s - ey) * f; if (y < -q || y > H + q) continue;
+          if (q * r > 1.7) { ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, 6.2832); } else ctx.rect(x - q, y - q, 2 * q, 2 * q);
         }
         ctx.fill();
       }
-      el.at = (mx, my) => { let best = 144, h = null; for (let i = 0; i < d.n; i++) { const f = E / (E - (Z[i] / 10 - z) * s), x = ex + (qx + X[i] / 10 * s - ex) * f - mx, y = ey + (qy - Y[i] / 10 * s - ey) * f - my, q = x * x + y * y; if (q < best) { best = q; h = { x: x + mx, y: y + my, d: Z[i] / 10, r: R * f }; } } return h; };
-      if (u > .02 && !o.front) { ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(qx - 105 * s, qy - 148.5 * s, 210 * s, 297 * s); }
-      if (hit) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hit.x, hit.y, hit.r + 5, 0, 6.2832); ctx.stroke(); }
+      el.at = (mx, my) => { let best = 144, h = null; for (let i = 0; i < d.n; i++) { const f = E / (E - (Z[i] - z) * s), x = ex + (qx + X[i] * s - ex) * f - mx, y = ey + (qy - Y[i] * s - ey) * f - my, q = x * x + y * y; if (q < best) { best = q; h = { x: x + mx, y: y + my, d: Z[i], r: R[i] * s * f }; } } return h; };
+      if (led && u < .02) { const [x, y] = P(led[2], led[3], g.z); ctx.strokeStyle = led[4]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(led[0], led[1]); ctx.lineTo(x, y); ctx.stroke(); }
+      if (hit) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(hit.x, hit.y, hit.r + 6, 0, 6.2832); ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); }
       el.classList.add('on');
     };
     const ask = () => { if (!req && seen) req = requestAnimationFrame(draw); };
     const say = () => { const st = !near ? 'far' : exact ? 'true' : 'near'; if (fig.dataset.st !== st) fig.dataset.st = st; };
-    const zoom = v => { near = v; k0 = k; hit = null; $('.ptl', el).forEach(e => e.classList.remove('on')); el.classList.remove('at1'); say(); size(); if (calm || !d) { k = +near; el.classList.toggle('at1', near); } else t0 = performance.now(); ask(); };
+    const zoom = v => { near = v; k0 = k; hit = own = null; $('.ptl', el).forEach(e => e.classList.remove('on')); el.classList.remove('at1'); say(); size(); if (calm || !d) { k = +near; el.classList.toggle('at1', near); } else t0 = performance.now(); ask(); };
     fig.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; zoom(b.dataset.z === '1'); const n = $('.wb button:not(.cd-h)', fig).find(x => x.offsetParent); if (n) n.focus({ preventScroll: true }); });
-    say(); size(); new ResizeObserver(size).observe(el); subs.push(() => requestAnimationFrame(() => { say(); size(); }));
+    cv.addEventListener('pointerdown', e => { if (near && !t0) { pull = [e.clientX, e.clientY, ...mid]; cv.setPointerCapture(e.pointerId); } }); // in 1:1 the wall can be pulled along: a finger moves it sideways, a mouse everywhere
+    cv.addEventListener('pointermove', e => { if (pull) { mid = own = [clamp(pull[2] - (e.clientX - pull[0]) / mm, g.r[0], g.r[2]), e.pointerType === 'mouse' ? clamp(pull[3] + (e.clientY - pull[1]) / mm, g.r[1], g.r[3]) : pull[3]]; put(); ask(); } });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { pull = null; }));
+    say(); size(); new ResizeObserver(size).observe(el); subs.push(() => requestAnimationFrame(() => { say(); size(); })); if (D.fonts) D.fonts.ready.then(size);
     new IntersectionObserver(e => { seen = e[0].isIntersecting; ask(); }).observe(el);
-    d = await wallData(); ask(); if (calm) return;
+    d = await scene(el.dataset.wall); ask(); if (calm) return;
     addEventListener('scroll', () => { if (tx == null) ask(); }, { passive: true }); if (phone) return;
     const lab = D.createElement('span'); lab.className = 'ptl'; el.append(lab); // the distance of the point under the pointer
     fig.addEventListener('pointermove', e => {
-      const b = el.getBoundingClientRect(); tx = e.clientX - b.left; ty = e.clientY - b.top; hit = !t0 && el.at && (e.target === cv || e.target === sh) ? el.at(tx, ty) : null;
-      if (hit) { const a = Math.abs(hit.d); lab.textContent = a < .25 ? 'sienos plokštumoje' : `${num(a, a < 20 ? 1 : 0)} mm ${hit.d > 0 ? 'prieš sieną' : 'giliau už sieną'}`; lab.style.left = clamp(hit.x, 0, W - 200) + 'px'; lab.style.top = Math.max(44, hit.y) + 'px'; }
+      const b = el.getBoundingClientRect(); tx = e.clientX - b.left; ty = e.clientY - b.top; hit = !t0 && !pull && el.at && e.target === cv ? el.at(tx, ty) : null;
+      if (hit) { const a = Math.round(Math.abs(hit.d)); lab.textContent = a ? `${a} mm ${hit.d > 0 ? 'prieš sieną' : 'giliau už sieną'}` : 'sienos plokštumoje'; lab.style.left = clamp(hit.x, 0, W - 200) + 'px'; lab.style.top = Math.max(44, hit.y) + 'px'; }
       lab.classList.toggle('on', !!hit); ask();
     });
     fig.addEventListener('pointerleave', () => { tx = ty = null; hit = null; lab.classList.remove('on'); ask(); });
@@ -119,17 +126,21 @@
   /* ---- measuring: two taps (or a pull with the mouse) on anything that lies in a true scale */
   $('.ex[data-w]').forEach(fig => {
     const v = fig.querySelector('.ex-v'), box = fig.querySelector('.ex-i'), t = fig.querySelector('.ex-t'), d0 = fig.querySelector('.d0'), du = fig.querySelector('.du'), w = +fig.dataset.w, h = +fig.dataset.h, dig = w > 100 ? 1 : 2;
-    const parts = JSON.parse(fig.dataset.v).filter(q => !(innerWidth < 761 && q[4])), ready = $('path', d0).map(p => [p, ...$(`[data-i="${p.dataset.i}"]`, t)]);
-    let pts = [], a = null, lab = null, dot = null, down = null, moved = false, cut = null;
+    const all = JSON.parse(fig.dataset.v), parts = all.filter(q => !(innerWidth < 761 && q[4])), ready = $('path', d0).map(p => [p, ...$(`[data-i="${p.dataset.i}"]`, t)]);
+    let pts = [], part = 0, a = null, lab = null, dot = null, down = null, moved = false, cut = null;
     const k = () => css(fig, '--k0') || css(fig, phone ? '--mp' : '--m'), small = L => `<small>ekrane ${num(L * 1000 / k(), 1)} mm</small>`;
-    const whole = () => { // a dimension or the name of a room is shown only when all of it is in the window
+    const whole = () => { // a dimension or the name of a room is shown only when all of it is in the window and no other text lies there
       const F = v.getBoundingClientRect(), x0 = F.left + v.clientLeft - 1, x1 = x0 + v.clientWidth + 2, y0 = F.top - 1, y1 = y0 + v.clientHeight + 2, ok = e => { const r = e.getBoundingClientRect(), tick = e.matches('.tk'), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; return tick ? x > x0 && x < x1 && y > y0 && y < y1 : r.left >= x0 && r.right <= x1 && r.top >= y0 && r.bottom <= y1; };
-      ready.forEach(([p, ...e]) => { const out = !e.every(ok); [p, ...e].forEach(q => q.classList.toggle('out', out)); }); $('.ar', box).forEach(e => e.classList.toggle('out', !ok(e)));
+      const on = []; ready.forEach(([p, ...e]) => { const r = e[2].getBoundingClientRect(), out = p.dataset.q && !p.dataset.q.includes(part) || !e.every(ok) || on.some(o => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top); if (!out) on.push(r); [p, ...e].forEach(q => q.classList.toggle('out', out)); }); $('.ar', box).forEach(e => e.classList.toggle('out', !ok(e)));
     };
+    const fit = (fig.dataset.fit || '').split(',').filter(Boolean).map(t => t.split(':').map(Number)); // scale and part of the drawing: the first scale in which that part fits is taken
     const middle = () => {
-      const S = box.offsetWidth / w, W = v.clientWidth, own = css(v, '--own') === 1; if (!W) return;
-      const pad = Math.min(12, 3 * mm), fits = q => (q[2] - q[0]) * S + 2 * pad <= W && (!own || (q[3] - q[1]) * S + 2 * pad <= v.offsetHeight), q = parts.find(fits) || parts[parts.length - 1];
-      v.style.height = own ? '' : Math.min(h * S, (q[3] - q[1]) * S + 2 * pad) + 'px'; const H = v.offsetHeight, y = H / 2 - (q[1] + q[3]) / 2 * S;
+      const W = v.clientWidth, own = css(v, '--own') === 1, pad = Math.min(12, 3 * mm); if (!W) return;
+      const fits = (q, S) => (q[2] - q[0]) * S + 2 * pad <= W && (!own || (q[3] - q[1]) * S + 2 * pad <= v.offsetHeight), f = innerWidth > 760 && fit.find(([n, i]) => fits(all[i], 1000 / n * mm));
+      if (f && f[0] !== k()) { fig.style.setProperty('--m', f[0]); fig.querySelector('figcaption .sd').textContent = 'M\u00a01:' + f[0]; write(); }
+      const S = box.offsetWidth / w, q = parts.find(q => fits(q, S)) || parts[parts.length - 1]; part = all.indexOf(q);
+      const head = fig.dataset.ex === 'fasadas' && part < 2 ? 44 : 0; // the text over the length of a whole facade stands above the sheet
+      v.style.height = own ? '' : Math.min(h * S, (q[3] - q[1]) * S + 2 * pad) + head + 'px'; const H = v.offsetHeight, y = H / 2 - (q[1] + q[3]) / 2 * S;
       v.classList.toggle('entire', q === parts[0] && w * S <= W + 60); box.style.marginTop = (h * S <= H ? fig.dataset.ex === 'planas' ? (H - h * S) / 2 : H - h * S : clamp(y, H - h * S, 0)) + 'px'; v.scrollLeft = (q[0] + q[2]) / 2 * S - W / 2;
       if (cut) cut((q[0] + q[2]) / 2 / w * 100); whole();
     };
@@ -174,10 +185,11 @@
     draw(); subs.push(() => requestAnimationFrame(draw));
   }));
 
-  /* ---- the floor: heights in true millimetres, a straightedge of 2 m rests on its two highest points */
+  /* ---- the floor of a room between its two walls: heights in true millimetres, a straightedge of 2 m rests on its two highest points */
   $('.ex-grindys').forEach(fig => near(fig, async () => {
     const d = await fetch('../duom/d29/grindys.json').then(r => r.json()), box = fig.querySelector('.fl'), cv = box.querySelector('canvas'), rod = box.querySelector('.rod'), out = box.querySelector('.gap'), m = d.m, at = x => { const i = clamp(x / .05 - .5, 0, m.length - 1), a = i | 0; return lerp(m[a], m[Math.min(a + 1, m.length - 1)], i - a); };
-    let s, W, H, y0, a = 6.1, off = 0, mode = 0; // s = pixels in a metre of length, y0 = the level line, a = where the straightedge begins (m), off = the metre at the left edge; mode 0: the strip holds the whole floor, 1: a part of it, which slides along while the straightedge follows the pointer, 2 (phone): a finger moves the floor under the straightedge
+    let s, W, H, yb, y0, a = 0, off = 0, mode = 0; // s = pixels in a metre of length, y0 = the level line (yb, or lower where the straightedge with its label would not fit under the upper edge), a = where the straightedge begins (m), off = the metre at the left edge = A + K·a; mode 0: the strip holds the whole room, 1: a part of it, which slides along while the straightedge follows the pointer, 2 (phone): a finger moves the floor under the straightedge
+    let A = 0, K = 0; const [o0, w0, w1, o1] = d.w, dim = box.appendChild(D.createElement('div')); dim.className = 'fw'; // the outer and the inner faces of both walls, metres; the length of the room
     const len = d.len, Y = v => y0 - v * mm;
     const rest = a => { // where does it rest: the upper hull over its middle
       const q = Array.from({ length: 41 }, (_, i) => [i * .05, at(a + i * .05)]); let best = null, g = 0;
@@ -186,19 +198,23 @@
     };
     for (let i = 0, m = 0; i < len - 3; i += .2) { const g = rest(i + .5).g; if (g > m) { m = g; a = i + .5; } } // begins at the widest gap
     const put = v => {
-      a = clamp(v, 0, len - 2); off = mode === 2 ? clamp(a + 1 - W / s / 2, -.4, len - W / s + .4) : mode ? a * (1 - (W / s - 2) / (len - 2)) : 0; const best = rest(a), g = best.g;
-      const l = best.v - best.n, rr = best.v + best.n; rod.style.left = (a - off) * s + 'px'; rod.style.top = Y(l) + 'px'; rod.style.transform = `rotate(${Math.atan2(-(rr - l) * mm, 2 * s)}rad)`; rod.setAttribute('aria-valuenow', Math.round(a / (len - 2) * 100)); rod.setAttribute('aria-valuetext', `tarpas ${num(g)} mm`);
-      out.innerHTML = `tarpas ${num(g)} mm<small>po 2 m liniuote</small>`; out.style.left = clamp((a - off + 1) * s, 84, W - 84) + 'px'; out.style.top = Y(Math.max(l, rr)) - 9 * mm - 10 + 'px';
+      a = clamp(v, 0, len - 2); off = mode === 2 ? clamp(a + 1 - W / s / 2, w0 - .35, w1 + .35 - W / s) : A + K * a; const best = rest(a), g = best.g;
+      const l = best.v - best.n, rr = best.v + best.n; out.innerHTML = `tarpas ${num(g)} mm<small>po 2 m liniuote</small>`; y0 = Math.max(yb, Math.max(l, rr) * mm + 9 * mm + 14 + out.offsetHeight); rod.style.left = (a - off) * s + 'px'; rod.style.top = Y(l) + 'px'; rod.style.width = Math.hypot(2 * s, (rr - l) * mm) + 'px'; rod.style.transform = `rotate(${Math.atan2(-(rr - l) * mm, 2 * s)}rad)`; rod.setAttribute('aria-valuenow', Math.round(a / (len - 2) * 100)); rod.setAttribute('aria-valuetext', `tarpas ${num(g)} mm`);
+      out.style.left = clamp((a - off + 1) * s, 84, W - 84) + 'px'; out.style.top = Y(Math.max(l, rr)) - 9 * mm - 10 + 'px';
       paint(a - off, best);
     };
     const paint = (a, b) => {
       const r = dpr(), x = cv.getContext('2d'); if (cv.width !== Math.round(W * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); } x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H);
       x.fillStyle = '#fff'; x.beginPath(); x.moveTo(a * s, H); x.lineTo(a * s, Y(b.v - b.n)); x.lineTo((a + 2) * s, Y(b.v + b.n)); x.lineTo((a + 2) * s, H); x.fill();
-      x.fillStyle = INK; x.beginPath(); x.moveTo(-off * s, H); for (let i = -1; i <= m.length; i++) x.lineTo((i * .05 + .025 - off) * s, i < 0 || i === m.length ? H : Y(m[i])); x.fill();
-      x.fillStyle = 'rgb(' + G + ')'; x.beginPath(); for (let i = 0; i < d.x.length; i++) { const u = (d.x[i] / 100 - off) * s; if (u < 0) continue; if (u > W) break; if (u > a * s && u < (a + 2) * s && d.y[i] / 10 > at(d.x[i] / 100) - 1) continue; x.rect(u, Y(d.y[i] / 10) - .5, 1.6, 1.6); } x.fill();
+      x.fillStyle = INK; x.beginPath(); const n = m.length - 1; [[o0, H], [o0, 0], [w0, 0], [w0, Y(m[0])], ...m.map((v, i) => [i * .05 + .025, Y(v)]), [w1, Y(m[n])], [w1, 0], [o1, 0], [o1, H]].forEach(([u, v]) => x.lineTo((u - off) * s, v)); x.fill();
+      x.fillStyle = 'rgb(' + G + ')'; x.beginPath(); for (let i = 0; i < d.x.length; i++) { const u = (d.x[i] / 1000 - off) * s; if (u < 0) continue; if (u > W) break; if (u > a * s && u < (a + 2) * s && d.y[i] / 10 > at(d.x[i] / 1000) - 1) continue; x.rect(u, Y(d.y[i] / 10) - .5, 1.6, 1.6); } x.fill();
     };
-    const size = () => { W = box.clientWidth; H = box.clientHeight; s = 1000 / 50 * mm; y0 = H - Math.max(19 * mm, H > 70 * mm ? H * .4 : 0); mode = W > len * s - 8 ? 0 : innerWidth > 760 ? 1 : 2; put(a); };
-    const follow = e => { const v = (e.clientX - box.getBoundingClientRect().left) / s - 1; put(mode ? v / (W / s - 2) * (len - 2) : v); };
+    const size = () => {
+      const L = w1 - w0; if (innerWidth > 760) { const n = [20, 25, 30, 35, 40, 50, 60].find(n => (L + .2) * 1000 / n * mm <= fig.clientWidth) || 80; fig.style.setProperty('--m', n); fig.querySelector('figcaption .sd').textContent = n; } // the largest scale in which the whole room fits; on a phone it stays 1:40 and slides
+      W = box.clientWidth; H = box.clientHeight; s = 1000 / css(fig, '--k0') * mm; yb = H - Math.max(11 * mm, H > 70 * mm ? H * .24 : 0); mode = W > (L + .1) * s ? 0 : innerWidth > 760 ? 1 : 2; const f = W / s;
+      A = mode ? w0 - .25 : w0 - (f - L) * (w0 - o0) / (o1 - o0 - L); K = mode ? (L + .5 - f) / (len - 2) : 0; dim.hidden = !!mode; dim.style.cssText = `left:${(w0 - A) * s}px;width:${L * s}px`; dim.innerHTML = `<i></i><i></i><b><em>${num(L, 2)} m</em> ekrane ${num(L * s / mm, 1)} mm</b>`; put(a);
+    };
+    const follow = e => put(((e.clientX - box.getBoundingClientRect().left) / s - 1 + A) / (1 - K));
     let on = null; // a computer moves the straightedge, a finger moves the floor under it
     box.addEventListener('pointerdown', e => { on = [e.clientX, a]; box.setPointerCapture(e.pointerId); if (mode < 2) follow(e); });
     box.addEventListener('pointermove', e => { if (on) mode === 2 ? put(on[1] - (e.clientX - on[0]) / s) : follow(e); }); ['pointerup', 'pointercancel'].forEach(n => box.addEventListener(n, () => { on = null; }));

@@ -2,7 +2,7 @@
 :root{scroll-padding-top:84px}
 body{--f:"Reddit Sans",Arial,sans-serif;--h:"Reddit Sans Condensed","Reddit Sans",Arial,sans-serif;--ink:#15110F;--bg:#fff;--acc:#15110F;--on:#fff;--all-bg:#fff;--all-ink:#15110F;--pad:clamp(20px,4vw,88px);--hh:72px;--D:min(calc(100svh - var(--hh) - 104px),48vw,900px);--lt:calc(var(--hh) + (100svh - var(--hh) - var(--D) - 58px)/2);--tw:min(calc(100vw - 2*var(--pad) - var(--D) - clamp(40px,3.7vw,80px)),860px);--ds:clamp(108px,9.2vw,168px);font-size:18px;line-height:1.5;background:var(--bg)}
 .c-matavimai{--c:#A0442F;--t:#fff;--l:rgba(255,255,255,.42)}
-.c-breziniai{--c:#94BCF0;--t:#15110F;--l:rgba(21,17,15,.36)}
+.c-breziniai{--c:#97B3C9;--t:#15110F;--l:rgba(21,17,15,.36)}
 .c-ataskaitos{--c:#EC6117;--t:#15110F;--l:rgba(21,17,15,.42)}
 .c-miestams{--c:#0077A7;--t:#fff;--l:rgba(255,255,255,.45)}
 .c-paper{--c:#ffffff;--t:#15110F;--l:rgba(21,17,15,.28)}

@@ -30,12 +30,12 @@
     addEventListener('pointerdown', e => { if (!e.target.closest('.fi')) rz.hidden = true; });
   }
 
-  /* ---- ruler: two points on any drawing whose scale is known. data-ms = metres across the full width of the element, data-md = decimals */
+  /* ---- ruler: two points on any drawing whose scale is known. data-ms = metres across the full width of the element, data-md = decimals, data-k = its corner points (x y …, 1/10000) */
   function ruler(say) {
     let el = null, A = null, B = null, box = null; const cache = new Map();
     // corners of the drawing, so that a point near a corner lands exactly on it
     function corners(e) {
-      if (!cache.has(e)) { const s = one('svg', e), out = []; if (s && s.viewBox.baseVal.width) { const v = s.viewBox.baseVal; $('path', s).forEach(p => { const n = (p.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g) || []; for (let i = 0; i + 1 < n.length; i += 2) out.push([(n[i] - v.x) / v.width, (n[i + 1] - v.y) / v.height]); }); } cache.set(e, out); }
+      if (!cache.has(e)) { const s = one('svg.br', e), out = [], k = (e.dataset.k || '').split(' '); for (let i = 0; i + 1 < k.length; i += 2) out.push([k[i] / 1e4, k[i + 1] / 1e4]); if (s && s.viewBox.baseVal.width) { const v = s.viewBox.baseVal; $('path', s).forEach(p => { const n = (p.getAttribute('d') || '').match(/-?\d+(?:\.\d+)?/g) || []; for (let i = 0; i + 1 < n.length; i += 2) out.push([(n[i] - v.x) / v.width, (n[i + 1] - v.y) / v.height]); }); } cache.set(e, out); }
       return cache.get(e);
     }
     const at = (e, x, y) => { const r = e.getBoundingClientRect(), s = one('svg.br', e), q = s ? s.getBoundingClientRect() : r; let bx = (x - r.left) / r.width, by = (y - r.top) / r.height, best = 13; for (const c of corners(e)) { const X = q.left + c[0] * q.width, Y = q.top + c[1] * q.height, l = Math.hypot(X - x, Y - y); if (l < best) { best = l; bx = (X - r.left) / r.width; by = (Y - r.top) / r.height; } } return [clamp(bx, 0, 1), clamp(by, 0, 1), best < 13]; };

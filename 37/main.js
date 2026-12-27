@@ -13,7 +13,7 @@
     tw.style.clipPath = f == null ? 'inset(100% 0 0 0)' : `inset(${(f - y0).toFixed(1)}px 0 ${(y1 - u).toFixed(1)}px 0)`;
   };
   if (z) {
-    const st = $('.st', z), gr = $('.gr', z), inp = $('input', gr), wide = matchMedia('(min-width:1000px)'), BX = JSON.parse(z.dataset.box), blds = $$('.bld', z), s0 = $('.bld.s', z), r0 = $('.bld.r', z);
+    const st = $('.st', z), gr = $('.gr', z), inp = $('input', gr), wide = matchMedia('(min-width:1000px)'), full = matchMedia('(min-width:600px)'), BX = JSON.parse(z.dataset.box), blds = $$('.bld', z), s0 = $('.bld.s', z), r0 = $('.bld.r', z);
     let H0 = 0, SH = 0, hu = 0, up = 0, safe = 0, run = 0, foll = 0, hold = false;
     line = { st, H: 0 };
     const put = h => { line.H = h; z.style.setProperty('--H', h.toFixed(1) + 'px'); inp.value = clamp(100 * (1 - h / SH), 0, 100); cut(); };
@@ -43,7 +43,7 @@
     /* any window under the pointer shows its size, in the building and in its reflection */
     const show = e => {
       const a = s0.getBoundingClientRect(), x = (e.clientX - a.left) / a.width; let y = (e.clientY - a.top) / a.height; if (y > 1) y = 2 - y;
-      const b = BX.find(b => x > b[0] - .008 && x < b[2] + .008 && y > b[1] - .02 && y < b[3] + .02);
+      const b = BX[full.matches ? 0 : 1].find(b => x > b[0] - .008 && x < b[2] + .008 && y > b[1] - .02 && y < b[3] + .02);
       st.classList.toggle('hit', !!b); if (!b) return;
       blds.forEach(k => { const m = k.classList.contains('r'), w = $('.wr', k).style, l = $('.wl', k), t = m ? 1 - b[3] : b[1]; w.left = b[0] * 100 + '%'; w.width = (b[2] - b[0]) * 100 + '%'; w.top = t * 100 + '%'; w.height = (b[3] - b[1]) * 100 + '%'; l.textContent = b[4]; l.style.left = clamp((b[0] + b[2]) * 50, 9, 91) + '%'; l.style.top = `calc(${(m ? 1 - b[1] : b[3]) * 100}% + 7px)`; });
     };
@@ -67,7 +67,7 @@
   /* the big pair of a page: the line is lifted and the whole result appears */
   $$('.hn').forEach(h => {
     const sv = h.closest('.sv'), inp = $('input', h), up = $('.du.u', sv); let on = false, y0 = 0, l0 = 0, l = 0, run = 0;
-    const put = v => { l = clamp(v, 0, up.offsetHeight); sv.style.setProperty('--lift', l.toFixed(1) + 'px'); inp.value = 100 * l / up.offsetHeight; };
+    const put = v => { l = clamp(v, 0, up.offsetHeight); sv.style.setProperty('--lift', l.toFixed(1) + 'px'); sv.style.setProperty('--hu', up.offsetHeight + 'px'); inp.value = 100 * l / up.offsetHeight; };
     h.addEventListener('pointerdown', e => { on = true; cancelAnimationFrame(run); y0 = e.clientY; l0 = l; h.setPointerCapture(e.pointerId); inp.focus({ preventScroll: true }); e.preventDefault(); });
     h.addEventListener('pointermove', e => { if (on) put(l0 + y0 - e.clientY); }); ['pointerup', 'pointercancel'].forEach(n => h.addEventListener(n, () => { on = false; }));
     inp.addEventListener('input', () => { cancelAnimationFrame(run); put(inp.value / 100 * up.offsetHeight); });

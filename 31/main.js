@@ -1,24 +1,31 @@
-/* 31: the line between photograph and drawing, client groups with rows, the mint stroke that shows where you are */
+/* 31: the line between the facade and the section, client groups with rows, the mint stroke that shows where you are */
 (function () {
   const $ = (s, r) => [...(r || document).querySelectorAll(s)], calm = TM.calm, root = document.documentElement;
 
   /* 1. the line: drag, tap, arrow keys; on first sight it sweeps once from the edge to its place */
   $('[data-cut]').forEach(c => {
-    const r = c.querySelector('.cr'), o = c.querySelector('output'), m = +c.dataset.m, m0 = +c.dataset.o || 0, home = +c.dataset.to;
+    const r = c.querySelector('.cr'), o = c.querySelector('output'), m = +c.dataset.m, m0 = +c.dataset.o || 0, home = +c.dataset.to, top = +c.dataset.max || 1e9, hi = +c.dataset.hi || 100, tx = c.classList.contains('fas') && document.querySelector('.hero .tx');
     let x = home, raf = 0, down = null, used = false;
-    const set = v => { x = TM.clamp(v, 0, 100); c.style.setProperty('--x', x.toFixed(2) + '%'); r.value = x; if (o) o.textContent = TM.num(m0 + x / 100 * m, 1) + ' m'; };
+    /* a number shows when the line has passed the whole of it */
+    const [sa, sb] = $('.cl span', c), fr = c.closest('.fg'); let wa = 0, wb = 0;
+    const lb = $('.rm,.als .al', c).map(e => ({ e, l: 0 })), meas = () => { const b = c.getBoundingClientRect(), q = c.querySelector('.cl').getBoundingClientRect().left; wa = q - sa.getBoundingClientRect().left; wb = sb.getBoundingClientRect().right - q; lb.forEach(i => { i.l = (i.e.getBoundingClientRect().left - b.left - (i.e.matches('.al') ? 10 : 0)) / b.width * 100; }); };
+    const set = v => { x = TM.clamp(v, 0, hi); c.style.setProperty('--x', x.toFixed(2) + '%'); r.value = x; lb.forEach(i => i.e.classList.toggle('off', i.l < x));
+      /* a name beside the handle goes when the frame would cut it */ { const b = c.getBoundingClientRect(), f = fr ? fr.getBoundingClientRect() : { left: 0, right: innerWidth }, p = b.left + b.width * x / 100; sa.classList.toggle('off', p - wa < f.left); sb.classList.toggle('off', p + wb > f.right); }
+      /* under the text the handle goes down into the ground strip */ if (tx && innerWidth > 760) { const b = c.getBoundingClientRect(); c.classList.toggle('lo', b.left + b.width * x / 100 < tx.getBoundingClientRect().right + 40); }
+      if (o) o.textContent = TM.num(TM.clamp(m0 + x / 100 * m, 0, top), 1) + ' m'; };
     const go = (v, ms) => { cancelAnimationFrame(raf); if (calm) return set(v); const a = x, t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / ms); set(a + (v - a) * TM.ease(k)); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); };
+    meas(); const again = () => { meas(); set(x); }; addEventListener('resize', again); document.fonts && document.fonts.ready.then(again);
     const at = e => { const b = c.getBoundingClientRect(); return (e.clientX - b.left) / b.width * 100; };
     r.addEventListener('input', () => { used = true; cancelAnimationFrame(raf); set(+r.value); });
     c.addEventListener('pointerdown', e => { if (e.button) return; down = { x: e.clientX, id: e.pointerId, live: e.pointerType === 'mouse' }; if (down.live) { used = true; c.setPointerCapture(e.pointerId); go(at(e), 160); } });
     c.addEventListener('pointermove', e => { if (!down || e.pointerId !== down.id) return; if (!down.live && Math.abs(e.clientX - down.x) < 6) return; if (!down.live) { down.live = used = true; c.setPointerCapture(e.pointerId); } cancelAnimationFrame(raf); set(at(e)); });
     c.addEventListener('pointerup', e => { if (down && !down.live) { const b = ms && hit(e); used = true; b ? size(b) : go(at(e), 260); } down = null; });
     c.addEventListener('pointercancel', () => { down = null; });
-    /* pointing at a window or a door shows its real size: shares of the picture × 46,1 m */
+    /* pointing at a window or a door shows its real size: shares of the picture × its metres. Not under the text, and nothing of the roof where the roof is cut away */
     const ms = c.querySelector('.ms'), bx = c.dataset.box ? JSON.parse(c.dataset.box) : [];
     const size = b => { if (!b) return ms.classList.remove('on'); const W = m, H = +c.dataset.h; ['left', 'top', 'width', 'height'].forEach((k, i) => { ms.style[k] = (i < 2 ? b[i] : b[i] - b[i - 2]) * 100 + '%'; }); ms.firstChild.textContent = TM.num((b[2] - b[0]) * W, 2) + ' × ' + TM.num((b[3] - b[1]) * H, 2) + ' m'; ms.classList.add('on'); };
-    const hit = e => { const q = c.getBoundingClientRect(), u = (e.clientX - q.left) / q.width, v = (e.clientY - q.top) / q.height; return (innerWidth > 1000 && u < .45) ? null : bx.find(b => u > b[0] - .004 && u < b[2] + .004 && v > b[1] - .01 && v < b[3] + .01); };
-    if (ms) { c.addEventListener('pointermove', e => { if (!down && e.pointerType === 'mouse') { const b = hit(e); if (b) size(b); } }); const first = bx[innerWidth > 760 && (innerWidth < 1200 || c.offsetHeight < 480) ? 18 : 17]; if (calm) size(first); else setTimeout(() => size(first), 3300); }
+    const hit = e => { const q = c.getBoundingClientRect(), u = (e.clientX - q.left) / q.width, v = (e.clientY - q.top) / q.height, t = tx && tx.getBoundingClientRect(); return (t && e.clientX < t.right && e.clientY < t.bottom && e.clientY > t.top) ? null : bx.find(b => u > b[0] - .004 && u < b[2] + .004 && v > b[1] - .01 && v < b[3] + .01 && !(b[4] && u * 100 > x)); };
+    if (ms) { c.addEventListener('pointermove', e => { if (!down && e.pointerType === 'mouse') { const b = hit(e); if (b) size(b); } }); if (innerWidth > 760) calm ? size(bx[0]) : setTimeout(() => size(bx[0]), 3300); }
     if (!calm) {
       set(+c.dataset.from); const im = c.querySelector('.ca img');
       new IntersectionObserver((en, ob) => { if (!en[0].isIntersecting) return; ob.disconnect(); im.decode().catch(() => 0).then(() => setTimeout(() => { if (!used) go(home, 2600); }, 250)); }, { threshold: .35 }).observe(c);

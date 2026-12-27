@@ -1,4 +1,4 @@
-/* 34 Trys plokštumos. One camera without perspective turns the building: every plane is one exact matrix, so lines stay sharp at every angle. */
+/* 34 Trys plokštumos. One camera without perspective turns the house: every wall is one exact matrix, so lines stay sharp at every angle. */
 /* ---- the list of all services follows the same four views as the page */
 (() => {
   const L = document.querySelector('#visos .all-list'); if (!L) return;
@@ -60,73 +60,112 @@ document.addEventListener('click', e => { const b = e.target.closest('.cube butt
 })();
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const E1 = 1537, XF = 4632, XP = 1920, YP = 1587, Y0 = 159, MID = 2290, RAD = Math.PI / 180;
-  const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
+  /* The house in centimetres: u along the main facade, v into the house, h up. O is the corner of the mark, GR the ground, EH one edge of the mark on the house, E1 the same edge in the street. A0…A1 is the picture of the facade, MID the place where it turns into the drawing. */
+  const EH = 820, E1 = 1537, OU = 950, OV = -60, OH = 842, GR = -88, LD = (OH - GR) / EH - 1, MID = -155, A0 = -1470, A1 = 1000, CU = 736, CV = 46, RAD = Math.PI / 180;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2, out = t => 1 - (1 - t) ** 3;
   const flow = $('.flow');
   if (!flow) return;
   const pin = $('.pin', flow), vw = $$('.vw', pin), words = $$('.words a', pin), wn = $('.words', pin), L = $('.live', pin), hero = vw[0];
   const names = vw.map(v => v.id), last = vw.length - 1;
 
-  /* ---- the front: x = place where the scan turns into the drawing (cm from the left end), r = how far the scan has come */
-  const split = (g, x, r = XF) => {
-    const a = $('.ca', g), b = $('.cb', g);
-    a.setAttribute('width', Math.max(0, Math.min(x, r) + 60)); b.setAttribute('x', x); b.setAttribute('width', Math.max(0, XF - x + 90));
+  /* ---- the main facade: left of x its picture, right of x the drawing; r = how far the scan has come; px = the same place at the dome */
+  const split = (g, x, r, px) => {
+    const m = Math.min(x, r), a = $('.ca', g), b = $('.cb', g), c = $('.cc', g), d = $('.cd', g);
+    a.setAttribute('width', Math.max(0, m + 1600)); b.setAttribute('x', x); b.setAttribute('width', Math.max(0, 1300 - x)); c.setAttribute('width', Math.max(0, px(m) + 9999)); d.setAttribute('x', px(x));
   };
-  const hf = $('.t-front', hero), ed = $('.ed .m', hero); let hx = MID;
-  const setH = x => { hx = clamp(x, 0, XF); split(hf, hx); ed.setAttribute('transform', `translate(${hx.toFixed(1)} 0)`); };
+  const ed = $('.ed .m', hero), hs = $('.pl', hero), hp = x => (x - OU + CV - OV) * .1056126; let hx = MID;
+  const setH = x => { hx = clamp(x, A0, A1); split(hs, hx, A1, hp); ed.setAttribute('transform', `translate(${hx.toFixed(1)} 0)`); };
   const planeX = (g, e) => { const m = g.getScreenCTM(); if (!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return p; };
 
-  /* ---- live picture */
-  const lg = { leg: $('.t-leg', L), top: $('.t-top', L), end: $('.t-end', L), front: $('.t-front', L) };
-  const lt = { leg: $('g', lg.leg), top: $('g', lg.top), end: $('g', lg.end), front: $('g', lg.front) };
-  const tri = $('polygon', lg.leg), lr = $('.f', lg.leg), lc = $('clipPath rect', lg.leg), lp = $('.l', lg.leg), sheet = $('rect', lg.top), grad = $('#tl', L), es = $('.es', L);
-  const put = (el, m) => el.setAttribute('transform', `matrix(${m.map(x => x.toFixed(5)).join()})`);
+  /* ---- live picture: every wall is one exact matrix, the tops are drawn point by point */
+  const lh = $('.lh', L), lg = $('.t-leg', L), ll = $('g', lg), li = $('image', lg), tri = $('polygon', lg), lr = $('.f', lg), lc = $('clipPath rect', lg), lp = $('.l', lg), mf = $('.mf', L), grad = $('#tl', L), nmi = $('.nmi', L);
+  const lt = $('[data-top]', L), tp = $('polygon', lt), td = $('.dr', lt), ku = $('.ku', L), kd = $('g', ku), ks = $('.ks image', ku), top = L.dataset.top.split(' ').map(Number), T = [];
+  for (let i = 0; i < top.length; i += 4) T.push(top.slice(i, i + 4));
+  const PN = $$('.pn', L).map(g => { const [F, al, be] = g.dataset.p.split(' '), n = g.dataset.n; return { g, n, pr: F == 'PR', al: +al, be: +be, b: /^[abcd]\d/.test(n) ? GR : /^g/.test(n) ? OH : null, up: /^[cdg]/.test(n), dr: $$('.dr', g), es: $('.es', g), m: g.classList.contains('m') && $('.f', g) }; });
+  const SO = $$('[data-q]', L).map(p => ({ p, q: p.dataset.q.split(' ').map(Number), n: p.closest('[data-s]').dataset.s, m: p.classList.contains('m') }));
+  $('.cd', L).setAttribute('x', -9999);
+  /* turned flat, everything that belongs to the main facade becomes white like the paper */
+  const tint = (psi, n) => { const t = clamp(psi / 32, 0, 1); return `rgb(${(n == 'r' ? [0, 219, 181] : [140, 239, 220]).map(x => Math.round(mix(255, x, t))).join()})`; };
+  const put = (el, m) => el.setAttribute('transform', `matrix(${m.map(x => x.toFixed(5)).join()})`), fade = (el, o) => { el.style.display = o < .01 ? 'none' : ''; el.style.opacity = o > .99 ? '' : o; };
+  /* ledge and dome of the tower for any view (the same shapes as in the finished drawings) */
+  const dome = (P, c, k, cp, sp, cf, sf) => {
+    const f = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1), at = (t, h, r) => P(CU + r * Math.cos(t), CV + r * Math.sin(t), h); let o = '';
+    for (const [n, a, b] of c.psi > 1 ? [['f', -180, -67.5], ['m', -67.5, -22.5], ['r', -22.5, 90]] : [['f', -180, 0]]) {
+      const t0 = Math.max(a, c.psi - 180), t1 = Math.min(b, c.psi), t = []; if (t1 <= t0) continue; for (let i = 0; i < 9; i++) t.push((t0 + (t1 - t0) * i / 8) * RAD);
+      o += `<path class="${n}"${n == 'f' ? '' : ` style="fill:${tint(c.psi, n)}"`} d="M${t.map(x => f(at(x, 1120, 229))).join('L')}L${t.reverse().map(x => f(at(x, 1160, 229))).join('L')}z"/>`;
+    }
+    const R = 229 * k, r = 169 * k, [x, y] = P(CU, CV, 1120), z = P(CU, CV, 1160)[1], w = P(CU, CV, 1168)[1]; let s = '';
+    for (let i = 0; i < 24; i++) {
+      const t = (i * 15 + 7.5) * RAD, g = [];
+      for (let j = 0; j < 9; j++) { const e = j * 10.5 * RAD, q = Math.cos(e); if (q * cf * (Math.cos(t) * sp - Math.sin(t) * cp) + Math.sin(e) * sf > -.02) g.push(f(at(t, 1168 + 169 * Math.sin(e), 169 * q))); }
+      if (g.length > 1) s += 'M' + g.join('L');
+    }
+    return o + `<path class="kl" d="M${x - R} ${y}A${R} ${R * sf} 0 0 0 ${x + R} ${y}V${z}A${R} ${R * sf} 0 0 1 ${x - R} ${z}Z"/><ellipse class="kr" cx="${x}" cy="${z}" rx="${R}" ry="${R * sf}"/><path class="kd" d="M${x - r} ${w}A${r} ${r} 0 0 1 ${x + r} ${w}A${r} ${r * sf} 0 0 1 ${x - r} ${w}Z"/><path class="kb" d="${s}"/>`;
+  };
   const draw = c => {
-    const cp = Math.cos(c.psi * RAD), sp = Math.sin(c.psi * RAD), cf = Math.cos(c.phi * RAD), sf = Math.sin(c.phi * RAD), k = c.K / E1, ay = sp * sf, cy = -cp * sf, X = c.x, Y = c.y;
-    const vis = (g, o) => { g.style.display = o < .01 ? 'none' : ''; g.style.opacity = o; };
-    vis(lg.top, clamp(sf / .1, 0, 1)); vis(lg.front, clamp(cf / .12, 0, 1) * c.of); vis(lg.end, clamp(sp / .1, 0, 1) * clamp(cf / .12, 0, 1)); vis(lg.leg, c.ol);
-    put(lt.top, [cp * k, ay * k, -sp * k, -cy * k, X + (-XP * cp + YP * sp) * k, Y + (-XP * ay + YP * cy) * k]);
-    put(lt.front, [cp * k, ay * k, 0, cf * k, X - XF * cp * k, Y + (-XF * ay - Y0 * cf) * k]);
-    put(lt.end, [sp * k, cy * k, 0, cf * k, X, Y - Y0 * cf * k]);
-    put(lt.leg, [cp * k, ay * k, 0, cf * k, X, Y]);
-    const s = c.sheet, q = c.leg, R = (el, a, b, w, h) => { el.setAttribute('x', a); el.setAttribute('y', b); el.setAttribute('width', w); el.setAttribute('height', h); };
-    R(sheet, XP + s[0] * E1, YP - s[3] * E1, (s[1] - s[0]) * E1, (s[3] - s[2]) * E1);
-    for (const e of [lr, lc]) R(e, q[0] * E1, q[2] * E1, (q[1] - q[0]) * E1, (q[3] - q[2]) * E1);
-    lp.setAttribute('d', `M${q[0] * E1} ${2 * E1}H${q[1] * E1}`);
-    /* the point of the leg is the ground in front of the building */
-    const P = (a, d, v) => `${X + (a * cp + d * sp) * c.K},${Y + (a * ay + d * cy + v * cf) * c.K}`;
-    tri.setAttribute('points', `${P(-1, 0, 2)} ${P(0, 0, 2)} ${P(0, -1, 2)}`); tri.style.opacity = c.tri;
-    /* colour of the bar: a straight run in the plane, given as g = a*x + c*y + d */
-    const [ga, gc, g0] = c.g, n = (ga * ga + gc * gc) * E1, pa = -g0 * ga / (ga * ga + gc * gc), pc = -g0 * gc / (ga * ga + gc * gc);
-    grad.setAttribute('x1', XP + pa * E1); grad.setAttribute('y1', YP - pc * E1); grad.setAttribute('x2', XP + (pa + ga / (ga * ga + gc * gc)) * E1); grad.setAttribute('y2', YP - (pc + gc / (ga * ga + gc * gc)) * E1);
-    split(lg.front, c.b); es.removeAttribute('hidden'); es.style.opacity = c.es;
+    const cp = Math.cos(c.psi * RAD), sp = Math.sin(c.psi * RAD), cf = Math.cos(c.phi * RAD), sf = Math.sin(c.phi * RAD), k = c.K / EH, ay = sp * sf, cy = -cp * sf, X = c.x, Y = c.y;
+    const P = (u, v, h) => [X + ((u - OU) * cp + (v - OV) * sp) * k, Y + ((u - OU) * ay + (v - OV) * cy - (h - OH) * cf) * k], S = (u, v, h) => P(u, v, h).map(q => q.toFixed(1)).join();
+    /* seen from above only the plan counts: what stands over it goes; near is 1 in the view of the mark */
+    const lay = clamp((74 - c.phi) / 18, 0, 1), near = clamp(1 - (Math.abs(c.psi - 45) + Math.abs(c.phi - 35.26)) / 9, 0, 1), z = c.K / 122.47449;
+    /* parts that stand on the walls wait until the walls are there: seen = the scan has passed the entrance, done = the mark has opened */
+    const seen = clamp((c.sc + 900) / 800, 0, 1), done = clamp((c.o - .94) / .06, 0, 1);
+    fade(lh, c.of);
+    for (const f of PN) {
+      const w = f.pr ? f.al * sp + cp : sp + f.al * cp, r = f.n == 'gp' ? seen : f.n == 'gs' ? done : f.b == null ? 1 : c.r, o = f.n == 'kita' ? clamp(1 - (c.psi + c.phi) / 10, 0, 1) : f.up ? lay : f.b == null && (!f.pr || f.n == 't') ? done : 1;
+      if (w < .002 || cf < .002 || r < .002 || o < .01) { f.g.style.display = 'none'; continue; }
+      fade(f.g, o); const a = f.pr ? [cp + f.al * sp, ay + f.al * cy] : [f.al * cp + sp, f.al * ay + cy], t = f.pr ? P(0, f.be, 0) : P(f.be, 0, 0);
+      put(f.g, [a[0] * k, a[1] * k, 0, cf * k * r, t[0], t[1] - (f.b || 0) * (1 - r) * cf * k]);
+      /* lines of a wall seen from its edge would run together into a dark stripe */
+      const q = clamp((w - .04) / .22, 0, 1) * clamp((cf - .04) / .26, 0, 1) * (f.pr ? 1 : c.ln); f.dr.forEach(d => d.style.opacity = q > .99 ? '' : q);
+      if (f.es) fade(f.es, c.es); if (f.m) f.m.style.fill = tint(c.psi, 'm');
+    }
+    for (const { p, q, n, m } of SO) {
+      const o = n == 'la' ? done * c.ln * clamp(sp / .3, 0, 1) : n == 'ab' ? clamp(c.r / .1, 0, 1) : seen; fade(p, o); if (n == 'ab') p.style.fill = `rgb(${(m ? [140, 239, 220] : [255, 255, 255]).map((x, i) => Math.round(mix(mix(255, x, clamp(c.psi / 32, 0, 1)), [206, 198, 184][i], c.es))).join()})`; if (o < .01) continue; let s = ''; for (let i = 0; i < q.length; i += 3) s += S(q[i], q[i + 1], n == 'ab' ? GR + (q[i + 2] - GR) * c.r : q[i + 2]) + ' '; p.setAttribute('points', s); }
+    /* the top: bar of the mark (o = 0) → eaves of the house (o = 1) → the whole stage (sh = 1) */
+    const ht = mix(GR + EH, OH, c.o), s = c.sheet; fade(lt, clamp(sf / .1, 0, 1)); td.style.opacity = c.ln * clamp((sf - .05) / .25, 0, 1);
+    put(lt, [cp * k, ay * k, -sp * k, -cy * k, ...P(0, 0, ht)]);
+    tp.setAttribute('points', T.map(([u, v, a, b]) => { const x = mix(mix(-3 + 3 * a, (u - OU) / EH, c.o), mix(s[0], s[1], a), c.sh), y = mix(mix(b, (v - OV) / EH, c.o), mix(s[2], s[3], b), c.sh); return (OU + x * EH).toFixed(1) + ',' + (-OV - y * EH).toFixed(1); }).join(' '));
+    const [ga, gc, g0] = c.g, n = ga * ga + gc * gc, pa = -g0 * ga / n, pc = -g0 * gc / n;
+    grad.setAttribute('x1', OU + pa * EH); grad.setAttribute('y1', -OV - pc * EH); grad.setAttribute('x2', OU + (pa + ga / n) * EH); grad.setAttribute('y2', -OV - (pc + gc / n) * EH);
+    /* the small facet slides back until it is the side wall */
+    if (c.o < 1) { const a = mix(950, 997, c.o), b = mix(-60, 497, c.o), d = mix(760, 1222, c.o); mf.style.display = ''; mf.setAttribute('points', [S(a, b, ht), S(a, d, ht), S(a, d, GR), S(a, b, GR)].join(' ')); } else mf.style.display = 'none';
+    /* dome, its picture (only in the view of the mark) and the picture of the whole house */
+    const up = lay * clamp(c.r / .12, 0, 1), dy = (1 - c.r) * (1120 - GR) * cf * k; fade(ku, up);
+    if (up >= .01) { kd.innerHTML = dome((u, v, h) => { const p = P(u, v, h); p[1] += dy; return p; }, c, k, cp, sp, cf, sf); fade(ks, near); put(ks, [z, 0, 0, z, X, Y + dy]); }
+    const nm = c.nm * near * near; if (nm >= .01 && !nmi.hasAttribute('href')) { const m = $('.nm img', pin); if (m && m.complete && m.naturalWidth) nmi.setAttribute('href', m.currentSrc); } fade(nmi, nm); if (nm >= .01) put(nmi, [z, 0, 0, z, X, Y]);
+    split(lh, c.b, c.sc, x => X + ((x - OU) * cp + (CV - OV) * sp) * k); $('.cd', lh).setAttribute('x', -9999);
+    /* the leg: the street in front of the house */
+    const kl = c.K / E1, q = c.leg, R = el => { el.setAttribute('x', q[0] * E1); el.setAttribute('y', q[2] * E1); el.setAttribute('width', (q[1] - q[0]) * E1); el.setAttribute('height', (q[3] - q[2]) * E1); };
+    fade(lg, c.ol); put(ll, [cp * kl, ay * kl, 0, cf * kl, X, Y + LD * cf * c.K]); R(lr); R(lc); li.style.opacity = c.li; lp.setAttribute('d', `M${q[0] * E1} ${2 * E1}H${q[1] * E1}`);
+    const G = (a, d, v) => `${X + (a * cp + d * sp) * c.K},${Y + (a * ay + d * cy + (v + LD) * cf) * c.K}`;
+    tri.setAttribute('points', `${G(-1, 0, 2)} ${G(0, 0, 2)} ${G(0, -1, 2)}`); tri.style.opacity = c.tri;
   };
 
   /* ---- where a finished view stands: read from its own drawing on the page, measured from the box the live picture is in */
-  const mark = { sheet: [-3, 0, 0, 1], leg: [-1, 0, 1, 2], g: [1 / 3 / .67, 1 / 6 / .67, (1 - 1 / 12 - .33) / .67], of: 1, ol: 1, tri: 1, es: 0, b: MID };
-  let on = false, cur = -1, now = null, raf = 0, moving = false, drag = null, host = -1;
+  const mark = { sheet: [-3, 0, 0, 1], sh: 0, leg: [-1, 0, 1, 2], g: [.47757, .23878, .7263], of: 1, ol: 1, tri: 1, es: 0, b: MID, sc: A1, o: 1, r: 1, ln: 1, li: 1, nm: 0 };
+  let on = false, cur = -1, now = null, raf = 0, moving = false, drag = null, host = -1, intro = false;
   const stand = i => {
     const v = vw[i], s = $('.pl', v), m = s.getScreenCTM(), r = L.parentElement.getBoundingClientRect(), [psi, phi] = s.dataset.v.split(',').map(Number), W = r.width, H = r.height;
     /* a browser draws a picture from whole pixels, so its corner moves by a fraction of one: follow it, or the picture jumps when it lands */
     const q = s.getBoundingClientRect(), d = devicePixelRatio || 1, sn = x => Math.round(x * d) / d;
-    const c = { ...mark, psi, phi, K: m.a * s.dataset.k, x: m.e - r.left + sn(q.left) - q.left, y: m.f - r.top + sn(q.top) - q.top, b: 0 };
+    const c = { ...mark, psi, phi, K: m.a * s.dataset.k, x: m.e - r.left + sn(q.left) - q.left, y: m.f - r.top + sn(q.top) - q.top, b: A0 };
     if (i == 0) c.b = hx;
-    if (i == 1) { c.b = XF; c.es = 1; }
-    if (i == 2) { const a = on ? .3 : .1, w = W * .7; c.sheet = [Math.min(-3, -c.x / c.K), Math.max(0, (W - c.x) / c.K), Math.min(0, (c.y - H) / c.K), Math.max(1, c.y / c.K)]; c.g = [c.K / w, 0, (c.x - a * W) / w]; c.ol = 0; }
+    if (i == 1) { c.b = A1; c.es = 1; c.nm = 1; }
+    if (i == 2) { const a = on ? .3 : .1, w = W * .7; c.sh = 1; c.sheet = [-c.x / c.K, (W - c.x) / c.K, (c.y - H) / c.K, c.y / c.K]; c.g = [c.K / w, 0, (c.x - a * W) / w]; c.ol = 0; }
     if (i == 3) { c.b = +$('[aria-pressed=true]', v).dataset.b; c.ol = 0; }
-    if (i == 4) { c.leg = [Math.min(-1, -c.x / c.K), Math.max(0, (W - c.x) / c.K), Math.min(1, -c.y / c.K), Math.max(2, (H - c.y) / c.K)]; c.of = 0; c.tri = 0; }
+    if (i == 4) { c.leg = [Math.min(-1, -c.x / c.K), Math.max(0, (W - c.x) / c.K), Math.min(1, -c.y / c.K - LD), Math.max(2, (H - c.y) / c.K - LD)]; c.of = 0; c.tri = 0; }
     return c;
   };
   const blend = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((x, i) => mix(x, b[k][i], t)) : k == 'K' ? Math.exp(mix(Math.log(a.K), Math.log(b.K), t)) : mix(a[k], b[k], t); return o; };
-  /* turn about the middle of the building, not about its corner */
+  /* turn about the middle of the house, not about its corner */
   const at = (c, q) => { const cp = Math.cos(c.psi * RAD), sp = Math.sin(c.psi * RAD), sf = Math.sin(c.phi * RAD), cf = Math.cos(c.phi * RAD); return [(q[0] * cp + q[1] * sp) * c.K, (q[0] * sp * sf - q[1] * cp * sf + q[2] * cf) * c.K]; };
-  const spin = (c, psi, phi) => { const n = { ...c, psi: clamp(psi, 0, 90), phi: clamp(phi, 0, 90) }, m = [-1.5, .5, .5], A = at(c, m), Z = at(n, m); n.x += A[0] - Z[0]; n.y += A[1] - Z[1]; return n; };
-  /* one movement: from any position to the finished view i; swing = the building shows its sides on the way */
+  const spin = (c, psi, phi) => { const n = { ...c, psi: clamp(psi, 0, 90), phi: clamp(phi, 0, 90) }, m = [-1.45, .95, .5], A = at(c, m), Z = at(n, m); n.x += A[0] - Z[0]; n.y += A[1] - Z[1]; return n; };
+  /* one movement: from any position to the finished view i; swing = the house shows its sides on the way */
   const move = (from, i, ms, swing, half, done) => {
-    let t0 = 0, h = false; moving = true; cancelAnimationFrame(raf); L.removeAttribute('hidden'); now = from; draw(from);
+    let t0 = 0, h = false; moving = true; intro = false; cancelAnimationFrame(raf); L.removeAttribute('hidden'); now = from; draw(from);
     const f = t => {
       t0 ||= t; const p = clamp((t - t0) / ms, 0, 1);
-      now = blend(from, stand(i), ease(swing ? clamp(p * 1.5, 0, 1) : p)); if (swing) { const a = Math.sin(p * Math.PI * 2) * Math.sin(p * Math.PI); now = spin(now, now.psi + 34 * a, now.phi - 9 * Math.abs(a)); }
+      now = blend(from, stand(i), ease(swing ? clamp(p * 1.5, 0, 1) : p)); if (swing) { const a = Math.sin(p * Math.PI * 2) * Math.sin(p * Math.PI); now = spin(now, now.psi + 34 * a, now.phi - 9 * Math.abs(a)); now.nm *= clamp((p - .84) / .14, 0, 1); }
       draw(now);
       if (!h && p > (swing ? .5 : .62)) { h = true; half && half(); }
       if (p < 1) raf = requestAnimationFrame(f); else { moving = false; now = null; L.setAttribute('hidden', ''); done(); }
@@ -157,11 +196,11 @@ document.addEventListener('click', e => { const b = e.target.closest('.cube butt
   pin.addEventListener('focusin', e => { const v = e.target.closest('.vw'), i = vw.indexOf(v); if (on && i >= 0 && i != cur && e.target.matches(':focus-visible')) go(i); });
   addEventListener('hashchange', () => { const i = names.indexOf(location.hash.slice(1)); if (on && i >= 0) go(i); });
 
-  /* ---- phones: a plane comes into sight as part of the mark and turns flat when it is in front of you */
+  /* ---- phones: a plane comes into sight as part of the house and turns flat when it is in front of you */
   const spots = vw.map(v => $('.spot', v)), st = vw.map(() => 0);
   const settle = i => { spots[i].classList.remove('turning'); host = -1; pin.append(L); L.setAttribute('hidden', ''); };
-  const take = i => { if (host >= 0 && host != i) { cancelAnimationFrame(raf); moving = false; now = null; st[host] = 2; settle(host); } host = i; spots[i].append(L); spots[i].classList.add('turning'); };
-  const isoIn = i => { if (i == 1) return { ...stand(1), b: 0, es: 0 }; const r = spots[i].getBoundingClientRect(), u = Math.min(r.width / 3.9, r.height / 3.3); return { ...mark, psi: 45, phi: 35.26439, K: u * 1.2247449, x: r.width / 2 + .87 * u, y: r.height / 2 + .5 * u, b: 0 }; };
+  const take = i => { if (host >= 0 && host != i) { cancelAnimationFrame(raf); moving = intro = false; now = null; st[host] = 2; settle(host); } host = i; spots[i].append(L); spots[i].classList.add('turning'); };
+  const isoIn = i => { if (i == 1) return { ...stand(1), b: A0, es: 0, nm: 0 }; const r = spots[i].getBoundingClientRect(), u = Math.min(r.width / 4, r.height / 4.1); return { ...mark, psi: 45, phi: 35.26439, K: u * 1.2247449, x: r.width / 2 + .36 * u, y: r.height / 2 + .72 * u, b: A0, ol: 0 }; };
   const io = new IntersectionObserver(es => es.forEach(e => {
     const i = spots.indexOf(e.target); if (on || TM.calm || i < 1) return;
     if (!e.isIntersecting) { if (e.boundingClientRect.top > 0 && st[i] == 2) st[i] = 0; return; }
@@ -169,7 +208,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.cube butt
     if (st[i] < 2 && e.intersectionRatio >= .7 && !drag) { if (host != i) take(i); st[i] = 2; move(isoIn(i), i, i == 1 ? 2100 : 1250, i == 1, null, () => settle(i)); }
   }), { threshold: [.02, .1, .2, .3, .4, .5, .6, .7, .8], rootMargin: '0px 0px -58px 0px' });
 
-  /* ---- the hand turns the building; let go near a plane and that plane opens */
+  /* ---- the hand turns the house; let go near a plane and that plane opens */
   pin.addEventListener('pointerdown', e => {
     const h = e.target.closest('.hit') || (on && cur == 1 && !e.target.closest('a,button,.pan') && vw[1]), i = h ? vw.indexOf(h.closest('.vw')) : -1;
     if (i < 0 || moving || e.button || (on ? cur != i : i != 1) || (!on && TM.calm)) return;
@@ -192,57 +231,57 @@ document.addEventListener('click', e => { const b = e.target.closest('.cube butt
   };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 
-  /* ---- first screen: the line between scan and drawing follows the mouse, the finger or the arrow keys */
-  const rng = $('.rng', hero), hs = $('.pl', hero);
+  /* ---- first screen: the line between picture and drawing follows the mouse, the finger or the arrow keys */
+  const rng = $('.rng', hero), ep = $('.ed', hero);
   hero.addEventListener('pointermove', e => {
     if ((drag && on) || intro || (on && (cur || moving)) || (e.pointerType != 'mouse' && !e.buttons)) return;
-    const p = planeX($('g', hf), e); if (p && p.x > -40 && p.x < XF + 40 && p.y > 100 && p.y < 1900) { setH(p.x); if (rng) rng.value = Math.round(hx / XF * 100); }
+    const p = planeX(ep, e); if (p && p.x > A0 - 60 && p.x < A1 + 60 && p.y > -1100 && p.y < 240) { setH(p.x); if (rng) rng.value = Math.round((hx - A0) / (A1 - A0) * 100); }
   });
-  if (rng) rng.addEventListener('input', () => setH(rng.value / 100 * XF));
+  if (rng) rng.addEventListener('input', () => setH(mix(A0, A1, rng.value / 100)));
   /* pointing at a need lifts the plane that answers it */
   $$('.lb', hero).forEach(l => { const s = x => () => x ? hero.dataset.h = l.dataset.h : delete hero.dataset.h; l.addEventListener('pointerenter', s(1)); l.addEventListener('pointerleave', s(0)); l.addEventListener('focusin', s(1)); l.addEventListener('focusout', s(0)); });
 
-  /* ---- opening: the pure mark, the scan runs along the front, its drawing comes back */
-  let intro = false;
+  /* ---- opening: the pure mark opens into the house, the tower rises at its corner, the scan runs along the facade, its drawing comes back */
   const open = () => {
-    intro = true; hero.classList.add('in0'); split(hf, XF, -60); ed.setAttribute('transform', 'translate(-60 0)'); hero.classList.add('ok');
-    let t0 = 0; const f = t => {
-      t0 ||= t; const s = (t - t0) / 1000, a = clamp((s - .55) / 1.05, 0, 1), b = clamp((s - 1.75) / 1.05, 0, 1), r = mix(-60, XF, ease(a)), x = mix(XF, MID, ease(b));
-      hero.classList.toggle('in1', s > .55); hero.classList.toggle('in2', s > 1.9);
-      split(hf, x, r); ed.setAttribute('transform', `translate(${(b ? x : r).toFixed(1)} 0)`);
-      if (b < 1 && !cut) return requestAnimationFrame(f);
-      intro = false; hero.classList.remove('in0', 'in1', 'in2'); setH(MID);
-    }; let cut = false; ['wheel', 'keydown', 'touchmove'].forEach(n => addEventListener(n, () => cut = true, { once: true, passive: true }));
-    requestAnimationFrame(f);
+    let t0 = 0, cut = false; const k = (s, a, b) => clamp((s - a) / (b - a), 0, 1);
+    intro = true; hero.classList.remove('land'); if (!on) take(0); L.removeAttribute('hidden');
+    const f = t => {
+      t0 ||= t; const s = (t - t0) / 1000; if (!intro) return;
+      if (cut || s > 3.1) { intro = false; now = null; L.setAttribute('hidden', ''); if (on) land(0); else settle(0); return; }
+      now = { ...stand(0), o: ease(k(s, .5, 1.4)), r: out(k(s, .85, 1.75)), sc: mix(A0 - 40, A1, ease(k(s, 1.15, 2.15))), b: s < 2.15 ? A1 : mix(A1, MID, ease(k(s, 2.15, 3.05))), ln: k(s, 1.4, 2), li: k(s, .45, 1) };
+      draw(now); raf = requestAnimationFrame(f);
+    };
+    ['wheel', 'keydown', 'touchmove'].forEach(n => addEventListener(n, () => cut = true, { once: true, passive: true }));
+    draw({ ...stand(0), o: 0, r: 0, sc: A0 - 40, b: A1, ln: 0, li: 0 }); raf = requestAnimationFrame(f);
   };
 
-  /* ---- the front in full: drawing or scan, size of every window */
+  /* ---- the main facade in full: drawing or picture, size of every window */
   const fac = $('.fac');
   if (fac) {
-    const bt = $$('.sw button', fac), fg = $('.t-front', fac), wz = $('.wz', fac), box = $('.fb', fac); let fx = 0, fr = 0;
+    const bt = $$('.sw button', fac), fg = $('.pl', fac), wz = $('.wz', fac), box = $('.fb', fac), fp = x => (x - OU) / 8.2; let fx = A0, fr = 0;
     bt.forEach(b => b.addEventListener('click', () => {
       bt.forEach(o => o.setAttribute('aria-pressed', o == b)); const from = fx, to = +b.dataset.b; let t0 = 0; cancelAnimationFrame(fr);
-      if (TM.calm) { fx = to; split(fg, fx); return; }
-      const f = t => { t0 ||= t; const p = clamp((t - t0) / 900, 0, 1); fx = mix(from, to, ease(p)); split(fg, fx); if (p < 1) fr = requestAnimationFrame(f); }; fr = requestAnimationFrame(f);
+      if (TM.calm) { fx = to; split(fg, fx, A1, fp); return; }
+      const f = t => { t0 ||= t; const p = clamp((t - t0) / 900, 0, 1); fx = mix(from, to, ease(p)); split(fg, fx, A1, fp); if (p < 1) fr = requestAnimationFrame(f); }; fr = requestAnimationFrame(f);
     }));
     const pick = r => {
       $$('.wn rect', fac).forEach(o => o.classList.toggle('on', o == r)); const a = r.getBoundingClientRect(), b = box.getBoundingClientRect(), n = s => (r.getAttribute(s) / 100).toFixed(2).replace('.', ',');
       wz.textContent = `${n('width')} × ${n('height')} m`; wz.style.left = clamp((a.left + a.width / 2 - b.left) / b.width * 100, 7, 93) + '%'; wz.style.top = (a.top - b.top - 16) / b.height * 100 + '%';
     };
     $$('.wn rect', fac).forEach(r => { r.addEventListener('pointerenter', () => pick(r)); r.addEventListener('click', () => pick(r)); });
-    pick($$('.wn rect', fac)[+fac.dataset.w || 12]);
+    pick($('.wn .d', fac) || $('.wn rect', fac));
   }
 
   /* ---- which way: one turning picture on wide screens, five views one under another elsewhere */
   const wide = matchMedia('(min-width:1000px) and (min-height:540px)'), ends = () => $$('[data-end]', pin).forEach(r => r.scrollLeft = wide.matches ? r.scrollWidth : $('.ob:last-child', r).offsetLeft - 26);
   const set = () => {
     const w = wide.matches && !TM.calm; if (w == on && cur != -2) return;
-    if (host >= 0) settle(host); on = w; flow.classList.toggle('on', on); cancelAnimationFrame(raf); moving = false; now = null;
+    if (host >= 0) settle(host); on = w; flow.classList.toggle('on', on); cancelAnimationFrame(raf); moving = intro = false; now = null;
     vw.forEach((v, i) => on ? v.removeAttribute('id') : v.id = names[i]); /* the browser must not scroll to a view by itself while they all stand in one place */
     if (on) { io.disconnect(); const h = names.indexOf(location.hash.slice(1)); cur = h >= 0 ? h : place(); if (h > 0) jump(h); show(cur); land(cur); }
     else { cur = -1; vw.forEach(v => v.classList.remove('on', 'land')); L.setAttribute('hidden', ''); spots.forEach(x => io.observe(x)); ends(); }
   };
   cur = -2; setH(MID); set(); wide.addEventListener('change', set);
-  if (!TM.calm && scrollY < 40 && cur < 1 && !location.hash) open(); else hero.classList.add('ok');
-  addEventListener('load', () => setTimeout(() => { if (!on) return ends(); if (moving) return; const h = names.indexOf(location.hash.slice(1)), i = h > 0 ? h : place(); if (h > 0) jump(h); if (i != cur) { cur = i; show(i); } land(i); }, 0));
+  if (!TM.calm && scrollY < 40 && cur < 1 && !location.hash) open(); hero.classList.add('ok');
+  addEventListener('load', () => setTimeout(() => { if (!on) return ends(); if (moving || intro) return; const h = names.indexOf(location.hash.slice(1)), i = h > 0 ? h : place(); if (h > 0) jump(h); if (i != cur) { cur = i; show(i); } land(i); }, 0));
 })();
