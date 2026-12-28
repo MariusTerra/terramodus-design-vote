@@ -15,7 +15,7 @@ const W26={"order":["M1","M2","M3","M4","M5","T1","T2","T3","T4","T5","B1","B2",
   press(); sun.forEach(b => b.addEventListener('click', () => setSky(b.dataset.skySet)));
   const names = $$('.js-t li'); if (names.length) {
     // a name is hidden when the screen edge would cut it or when it would touch another; the name of this page goes first
-    const cut = () => { const ok = [], g = document.createRange(); names.map(l => { g.selectNodeContents(l.querySelector('span')); return [l, g.getBoundingClientRect(), l.querySelector('[aria-current]') ? 0 : 1]; }).sort((a, b) => a[2] - b[2]).forEach(([l, r]) => { const bad = r.left < 8 || r.right > innerWidth - 8 || ok.some(o => r.left < o.right + 8 && o.left < r.right + 8 && r.top < o.bottom && o.top < r.bottom); l.classList.toggle('cut', bad); if (!bad) ok.push(r); }); };
+    const cut = () => { const ok = [], g = document.createRange(), box = $('.js-w').getBoundingClientRect(), own = $('.js-t [aria-current] span'), h1 = $('h1'); if (own && h1) { own.style.transform = ''; const d = h1.getBoundingClientRect().left - own.getBoundingClientRect().left; if (d > 1) own.style.transform = `translateX(${d}px)`; } names.map(l => { g.selectNodeContents(l.querySelector('span')); return [l, g.getBoundingClientRect(), l.querySelector('[aria-current]') ? 0 : 1]; }).sort((a, b) => a[2] - b[2]).forEach(([l, r]) => { const bad = r.bottom > box.bottom || r.left < 8 || r.right > innerWidth - 8 || ok.some(o => r.left < o.right + 8 && o.left < r.right + 8 && r.top < o.bottom && o.top < r.bottom); l.classList.toggle('cut', bad); if (!bad) ok.push(r); }); };
     cut(); onSize(cut); addEventListener('load', cut); new ResizeObserver(cut).observe($('.js-w')); }
   let py = scrollY; addEventListener('scroll', () => { const y = scrollY, d = y - py; if (Math.abs(d) < 6) return; body.classList.toggle('up', d < 0 && y > 260); py = y; }, { passive: true });
   /* service page: above the line the bay is already drawn, below it is still the scan; it follows the reading or the pointer and tells the height above the ground */
@@ -33,8 +33,8 @@ const W26={"order":["M1","M2","M3","M4","M5","T1","T2","T3","T4","T5","B1","B2",
   /* ---- 1. light of the day: ambient, sun with direction, lamp, windows (linear colour) ---- */
   const DAY = {
     diena: { amb: [.375, .40, .435], sun: [1.46, 1.23, .90], lamp: .35, win: 1.3, own: .78, sd: [.52, .46, .72] },
-    prieblanda: { amb: [.15, .12, .15], sun: [.68, .29, .10], lamp: 1.3, win: 2.05, own: 0, sd: [-.70, .28, .64] },
-    naktis: { amb: [.062, .072, .088], sun: [0, 0, 0], lamp: 1.6, win: 1.65, own: 0, sd: [-.8, .3, .5] }
+    prieblanda: { amb: [.135, .145, .20], sun: [.74, .47, .27], lamp: 1.3, win: 2.05, own: 0, sd: [-.70, .28, .64] },
+    naktis: { amb: [.078, .092, .145], sun: [0, 0, 0], lamp: 1.6, win: 1.65, own: 0, sd: [-.8, .3, .5] }
   };
 
   /* ---- 2. shader. At rest a wall is one flat, exact elevation; while the house turns both walls are grids moved by their measured depth ---- */
@@ -74,13 +74,13 @@ if(st>.5)su*=.55;else
 if(su>0.&&uSun.r>.02&&leaf<.5)su*=shade(P,c0,uSd);
 vec3 L=(uAmb*(.62+.38*(Nn.y*.5+.5))*ao+uSun*su*mix(1.,ao,.5))*uDim;
 vec3 d=vec3(uLamp.x-P.x,P.y-uLamp.y,uLamp.z);float q=dot(d,d);L+=uLc*uLamp.w*max(0.,dot(Nn,d)/sqrt(q))*ao/pow(1.+q/22.,1.7);
-vec3 col=al*(L+vec3(1.,.55,.2)*uWin*glow*1.5),w=vec3(0);float a=t.a;vec3 r=col;
+vec3 col=al*(L+vec3(1.,.74,.30)*uWin*glow*1.35),w=vec3(0);float a=t.a;vec3 r=col;
 if(hit>=0){vec2 s2=clamp((s-.5)*.92+.5+uPar*.04,0.,1.),g=c.zw/z*.92;vec3 p=textureGrad(uW,c.xy+s2*c.zw,dFdx(uv)*g,dFdy(uv)*g).rgb;float l=smoothstep(.02,.98,lu(p));
-vec3 du=mix(vec3(.34,.12,.02),vec3(1.,.66,.25),l);float own=uL[hit].y,ex=mix(uL[hit].x*uWin,1.12,own*.9);
-w=mix(du,pow(p,vec3(2.2))*vec3(1.16,1.02,.80),own*.86)*(1.16-.42*s.y)*ex;vec2 h=(s-vec2(.5,.06))*vec2(1.3,2.6);w+=vec3(1.,.72,.34)*.30*exp(-dot(h,h)*3.)*ex*(1.-own*.5);
+vec3 du=mix(vec3(.40,.22,.012),vec3(1.,.70,.045),l);float own=uL[hit].y;du=mix(vec3(lu(du))*vec3(.92,.98,1.12),du,smoothstep(.12,.6,uL[hit].x));float ex=mix(uL[hit].x*uWin,1.12,own*.9);
+w=mix(du,pow(p,vec3(2.2))*vec3(1.06,1.02,.94),own*.86)*(1.16-.42*s.y)*ex;vec2 h=(s-vec2(.5,.06))*vec2(1.3,2.6);w+=vec3(1.,.80,.40)*.30*exp(-dot(h,h)*3.)*ex*(1.-own*.5);
 if(leaf>.5)w=w*.55+uAmb*.35+uSun*.12*max(0.,Nn.z);
 r=mix(w,col*(1.-.62*max(0.,1.-uL[hit].x)*min(uAmb.g*3.,1.)),t.a);a=1.;if(hit==uOpen){r=col;a=t.a;}}
-if(uv.x<uR.x||uv.x>uR.y){r=mix(vec3(.80,.37,.055)*uWin*(hit>=0?uL[hit].x:0.),w,hit>=0?uL[hit].y*uShow:0.);a=hit>=0&&hit!=uOpen?1.:0.;}
+if(uv.x<uR.x||uv.x>uR.y){r=mix(vec3(.62,.415,.0)*uWin*(hit>=0?uL[hit].x:0.),w,hit>=0?uL[hit].y*uShow:0.);a=hit>=0&&hit!=uOpen?1.:0.;}
 #ifdef MESH
 if(a<.5)discard;a=1.;gl_FragDepth=gl_FragCoord.z+(1.-vq)*.0075+uBias;
 #endif
@@ -101,7 +101,7 @@ r=min(r,vec3(1.15));r=r/(1.+max(r-.8,0.)*.45);o=vec4(pow(r,vec3(1./2.2))*a,a);}`
       gl.uniform4fv(u('uB'), bB); gl.uniform4fv(u('uC'), bC); gl.uniform2fv(u('uL'), bL); gl.uniform4fv(u('uS'), bS); gl.uniform4fv(u('uQ'), bQ); gl.uniform1i(u('uK'), n); gl.uniform1i(u('uSn'), q); gl.uniform1i(u('uOpen'), open); gl.uniform1i(u('uStep'), S.steps);
       const gr = on ? [Math.round(V.w / .06), 144] : [1, 1], R = S.R[w], d = S.sd; gl.uniform3f(u('uView'), ax, ty, s); gl.uniform2f(u('uYaw'), co, si); gl.uniform2f(u('uCan'), W, H); gl.uniform2f(u('uM'), V.w, HM); gl.uniform2f(u('uO'), V.a - V.ax, V.c); gl.uniform2i(u('uGrid'), gr[0], gr[1]); gl.uniform2f(u('uR'), R[0], R[1]);
       gl.uniform1f(u('uZo'), clamp((s / 78 - .3) * 1.4, 0, 1) * .7); gl.uniform1f(u('uWin'), S.win); gl.uniform1f(u('uDim'), S.dim); gl.uniform1f(u('uShow'), 1); gl.uniform2f(u('uPar'), S.par[0], S.par[1]); gl.uniform3f(u('uAmb'), ...S.amb); gl.uniform3f(u('uSun'), ...S.sun); gl.uniform3f(u('uSd'), d[0] * co + d[2] * si, d[1], d[2] * co - d[0] * si);
-      gl.uniform3f(u('uLc'), 1, .66, .32); gl.uniform4f(u('uLamp'), S.lamp[0] - V.a, S.lamp[1], S.lamp[2], on || S.lampW !== w ? 0 : S.lamp[3]);
+      gl.uniform3f(u('uLc'), 1, .80, .52); gl.uniform4f(u('uLamp'), S.lamp[0] - V.a, S.lamp[1], S.lamp[2], on || S.lampW !== w ? 0 : S.lamp[3]);
       if (on) { const E = WALL[1 - w]; gl.uniform4f(u('uOt'), E.a - E.ax, E.w, E.c, 0); gl.uniform3f(u('uOw'), w ? -1 : 1, 0, 0); gl.uniform1f(u('uBias'), (1 - co) * .0022 + w * .0009); gl.enable(gl.DEPTH_TEST); } else gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES, 0, gr[0] * gr[1] * 6);
     }
     return {
@@ -274,7 +274,7 @@ r=min(r,vec3(1.15));r=r/(1.+max(r-.8,0.)*.45);o=vec4(pow(r,vec3(1./2.2))*a,a);}`
       if (y < pts[0].y) { const x = Math.max(0, y - y1) / up, q = x < .9 ? x : Math.min(1, x - (x - .9) ** 2 / .4), b = near(pts[0].k); r = [lerp(H0[0], b[0], q), lerp(Y0 + Math.max(0, y1 - y), b[1], q) + Math.min(0, y), lerp(s0, b[2], q), 0]; }
       else { while (i < n - 1 && y >= pts[i + 1].y) i++; f = i < n - 1 ? clamp((y - pts[i].y) / (pts[i + 1].y - pts[i].y), 0, 1) : 0; const a = near(pts[i].k), b = near(pts[Math.min(n - 1, i + 1)].k), t = a[3] !== b[3], e = clamp((f - (t ? .14 : .22)) / (t ? .72 : .56), 0, 1), g = e * e * (3 - 2 * e); r = a.map((v, j) => lerp(v, b[j], g)); if (f > .5) i++; }
       const w = r[3] > .5 ? 1 : 0; S.turn = r[3] < .0007 ? 0 : r[3] > .9993 ? 1 : r[3]; S.ax = r[0] * dpr; S.ty = r[1] * dpr; S.s = r[2] * dpr; wds.forEach((e, j) => { e.style.visibility = j === w ? 'visible' : 'hidden'; e.style.transform = `translate(${r[0] + (WALL[j].a - WALL[j].ax) * r[2]}px,${r[1]}px) scale(${r[2] / BS})`; }); if (!G) { S.turn = w; side(); }
-      const on = y > pts[0].y * .74, p = pts[i], c = mid(p.k), V = WALL[c[2]]; S.lampW = c[2]; T.lx = V.ax + c[0] - .5; T.ly = c[1] - 1.6; T.dim = on ? .74 : 1; T.lw = on ? .8 : 1; gd.style.transform = `translateY(${r[1] + r[2] * HM - 1}px)`;
+      const on = y > pts[0].y * .62, p = pts[i], c = mid(p.k), V = WALL[c[2]]; S.lampW = c[2]; T.lx = V.ax + c[0] - .5; T.ly = c[1] - 1.6; T.dim = on ? .74 : 1; T.lw = on ? .8 : 1; gd.style.transform = `translateY(${r[1] + r[2] * HM - 1}px)`;
       if (on !== st.classList.contains('on')) st.classList.toggle('on', on);
       if (p !== cur || on !== big) { cur = p; big = on; focus(on ? p.k : ''); if (on) { write(p); second(); } marks.forEach(m => m.classList.toggle('cur', on && m.dataset.w === p.k)); }
       kick();

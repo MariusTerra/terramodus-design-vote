@@ -1,4 +1,4 @@
-/* 23 Pjūvis: one red plane cuts a real scanned building while the page scrolls; what is cut becomes the drawing.
+/* 23 Pjūvis: one sky-blue plane cuts a real scanned building while the page scrolls; what is cut turns navy and becomes the drawing. Colours are those of the brand sheet.
    1 scene (points, solid cut, camera)  2 the drawing as a tool  3 pictures of the service lists  4 staff  5 floor plans: doors, windows, key plan  6 pairs with a standing line */
 (function () {
   'use strict';
@@ -12,7 +12,7 @@
   };
 
   /* ------------------------------------------------ 1 scene. Metres of the house itself: x along the front, y into the depth, z up; the drawing uses the same axes in centimetres */
-  const FLOOR = .1, TIP = 13.45, PLAN = FLOOR + 1.2, GROUND = -.92, BLACK = [.067, .067, .067];
+  const FLOOR = .1, TIP = 13.45, PLAN = FLOOR + 1.2, GROUND = -.92, NAVY = [.106, .161, .408], SKY = [.247, .678, .886];
   const BOX = [-16.6, 12.2, -4.6, 22.4], FRAME = [-15.1, 10.4, -2.1, 16.3]; /* section box: behind the house the plane has a free strip for its height; frame of the drawing: x0 x1 y0 y1 */
   const DOME = [7.35, .49, 1.7, 11.33, 13.32]; /* corner tower: centre, radius, foot and top of the tin dome */
   /* what is solid above the attic floor: top, x0, y0, x1, y1 (chimneys, gables of the two fronts) */
@@ -22,10 +22,10 @@
 
   async function scene() {
     const sc = $('.pj'); if (!sc || TM.calm || innerHeight < 520) return; const st = $('.st', sc), cv = $('canvas', st), ph = innerWidth < 1000, G = window.TM3D && TM3D(cv, { dpr: 3, w: 2, h: 2 }); if (!G) return;
-    let dead = false; const gl = G.gl, mod = $('.mod', st), hero = $('.hero', sc), pl = $('.plan', st), sheet = $('.sheet', pl), red = $('.rl path', st), lv = $$('.lv li', st); body.classList.add('live');
+    let dead = false; const gl = G.gl, mod = $('.mod', st), hero = $('.hero', sc), pl = $('.plan', st), sheet = $('.sheet', pl), red = $('.rl path', st), lv = $$('.lv li', st), flag = $('.hgt', st); let fw = 130, sf = 0; body.classList.add('live');
 
     /* points. The inside was measured without colour: its points carry one grey value, the tone is given here */
-    const sh = G.shader({ pos: 'if(p.x<uA.x||p.x>uA.y||p.y<uA.z||p.y>uA.w){gl_Position=vec4(2.);gl_PointSize=0.;return;}if(c.g+c.b<.004){col=c.r*vec3(1.,.985,.955);if(p.z>8.1)size=uB.x;}if(p.z>uB.z-.06)size*=.6;', col: 'if(c.g+c.b<.004)col=c.r*vec3(1.,.985,.955);' }); /* the red edge belongs to walls and roof, not to every beam */
+    const sh = G.shader({ pos: 'if(p.x<uA.x||p.x>uA.y||p.y<uA.z||p.y>uA.w){gl_Position=vec4(2.);gl_PointSize=0.;return;}if(c.g+c.b<.004){col=c.r*vec3(1.,.985,.955);if(p.z>8.1)size=uB.x;}if(p.z>uB.z-.06)size*=.6;', col: 'if(c.g+c.b<.004)col=c.r*vec3(1.,.985,.955);' }); /* the bright edge belongs to walls and roof, not to every beam */
     /* surfaces: 0 flat colour, 1 what the plane cuts (two states mixed), 2 text or floor lying in the scene */
     const VS = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;uniform mat4 uV,uP;uniform vec4 uR;out vec2 uv;void main(){uv=vec2((p.x-uR.x)/uR.z,(uR.y-p.y)/uR.w);gl_Position=uP*uV*vec4(p,1.);}';
     const Q = G.prog(VS, '#version 300 es\nprecision highp float;in vec2 uv;uniform sampler2D uT,uN;uniform vec4 uC;uniform vec3 uM;out vec4 o;void main(){if(uM.x<.5){o=vec4(uC.rgb,1.);return;}vec4 c=texture(uT,uv);if(uM.x<1.5)c=mix(c,texture(uN,uv),uM.y);else c*=uC.a;if(c.a<.03)discard;o=c;}');
@@ -34,7 +34,7 @@
 precision highp float;in vec2 uv;uniform sampler2D uT;uniform float uZ;uniform vec2 uE;out vec4 o;
 float S(vec2 p){vec3 t=texture(uT,p).rgb;float f=8.3+3.4*t.r,s=8.+5.*t.g;return (uZ<f&&uZ>f-.15)||(uZ<s&&!(t.b>.5&&uZ>9.45&&uZ<10.7))?1.:0.;}
 const vec2 K[8]=vec2[8](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1),vec2(.71,.71),vec2(-.71,.71),vec2(.71,-.71),vec2(-.71,-.71));
-void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]*uE));o=vec4(e<.5?vec3(.863,.078,.039):vec3(.067),1.);}`);
+void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]*uE));o=vec4(e<.5?vec3(.247,.678,.886):vec3(.106,.161,.408),1.);}`);
     const va = gl.createVertexArray(), vb = gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0); gl.bindVertexArray(null);
     const quad = (a, b, c, d) => [...a, ...b, ...c, ...a, ...c, ...d], K = ph ? 40 : 64, MAP = [-16, 17, 27.2, 20], RMAP = [-15.6, 17, 26.4, 20], HATCH = [.8, .15], tex = []; /* hatch: distance and width of the lines, metres */
     const put = v => { gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, v.length / 3); gl.bindVertexArray(null); };
@@ -51,11 +51,11 @@ void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]
     let A, roofImg; try { [A, roofImg] = await Promise.all([fetch('../duom/d23/aukstai.json').then(r => r.json()), new Promise((y, n) => { const i = new Image(); i.onload = () => y(i); i.onerror = n; i.src = '../duom/d23/stogas.webp'; })]); } catch (e) { body.classList.remove('live'); return; }
     const w1 = $('.wl', pl).getAttribute('d'), r1 = $$('.dr .rm path', pl).map(p => p.getAttribute('d')).join(''), sheetOn = (g, k) => g.setTransform(k / 100, 0, 0, k / 100, (FRAME[0] - MAP[0]) * k, (MAP[1] - FRAME[3]) * k);
     const page = k => { const c = document.createElement('canvas'); c.width = MAP[2] * k; c.height = MAP[3] * k; const g = c.getContext('2d'); sheetOn(g, k); return g; };
-    /* 1 slab over the second storey, 2 its walls above the windows, 3 its walls, 4 slab, 5 and 6 the walls of the first storey. Black = wall, hatched = floor */
+    /* 1 slab over the second storey, 2 its walls above the windows, 3 its walls, 4 slab, 5 and 6 the walls of the first storey. Navy = wall, hatched = floor */
     function cutTex(i) {
-      if (tex[i]) return tex[i]; const g = page(K), two = i < 4, o = new Path2D(two ? A.o2 : A.o1), r = new Path2D(two ? A.r2 : r1), w = new Path2D(two ? A.w2 : w1), c = g.canvas; g.lineJoin = 'miter'; g.strokeStyle = '#DC140A'; g.fillStyle = '#111';
+      if (tex[i]) return tex[i]; const g = page(K), two = i < 4, o = new Path2D(two ? A.o2 : A.o1), r = new Path2D(two ? A.r2 : r1), w = new Path2D(two ? A.w2 : w1), c = g.canvas; g.lineJoin = 'miter'; g.strokeStyle = '#3FADE2'; g.fillStyle = '#1B2968';
       if (i % 3 === 1) {
-        g.save(); g.clip(o); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#111'; g.lineWidth = HATCH[1] * K; g.beginPath(); for (let x = -c.height; x < c.width; x += HATCH[0] * K * 1.4142) { g.moveTo(x, 0); g.lineTo(x + c.height, c.height); } g.stroke(); sheetOn(g, K); g.lineWidth = 64; g.stroke(o); g.restore();
+        g.save(); g.clip(o); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#1B2968'; g.lineWidth = HATCH[1] * K; g.beginPath(); for (let x = -c.height; x < c.width; x += HATCH[0] * K * 1.4142) { g.moveTo(x, 0); g.lineTo(x + c.height, c.height); } g.stroke(); sheetOn(g, K); g.lineWidth = 64; g.stroke(o); g.restore();
         g.lineWidth = 9; g.stroke(o);
       } else if (i % 3 === 2) { g.fill(o); g.globalCompositeOperation = 'destination-out'; g.fill(r); g.globalCompositeOperation = 'source-over'; g.lineWidth = 7; g.stroke(r); g.stroke(o); }
       else { g.lineWidth = 9; g.stroke(w); g.fill(w, 'evenodd'); }
@@ -63,6 +63,7 @@ void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]
     }
     /* plain grey where furniture hid the floor */
     const fl = []; function floor(n) { if (fl[n]) return fl[n]; const g = page(10), o = new Path2D([A.o3, A.o1, A.o2][n]); g.fillStyle = ['#8d8a86', '#a19e99', '#a19e99'][n]; g.fill(o); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 50; g.stroke(o); return fl[n] = upload(g.canvas); }
+    const glass = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#3FADE2'; g.fillRect(0, 0, 4, 4); return upload(c, null, 1); })();
     const roof = (() => {
       const c = document.createElement('canvas'), g = c.getContext('2d'), k = 40; c.width = RMAP[2] * k; c.height = RMAP[3] * k; const X = x => (x - RMAP[0]) * k, Y = y => (RMAP[1] - y) * k, G8 = z => Math.round((z - 8) / 5 * 255);
       g.imageSmoothingQuality = 'high'; g.drawImage(roofImg, 0, 0, c.width, c.height); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#f00'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'lighten'; for (const [t, a, b, d, e] of POSTS) { g.fillStyle = `rgb(0,${G8(t)},0)`; g.fillRect(X(a), Y(e), (d - a) * k, (e - b) * k); }
@@ -72,23 +73,16 @@ void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]
       return upload(c, null, 1);
     })();
     const circle = (r, z, n = 72) => Array.from({ length: n }, (_, i) => [DOME[0] + Math.cos(i / n * 6.28319) * r, DOME[1] + Math.sin(i / n * 6.28319) * r, z]), band = (a, b) => a.flatMap((p, i) => { const j = (i + 1) % a.length; return quad(p, a[j], b[j], b[i]); });
-    /* the height of the plane lies on the plane itself, like the level mark in a section drawing */
-    const tc = document.createElement('canvas'), tg = tc.getContext('2d'), TXT = [-15.4, 21.9, 14.4, 4.4]; let tt = null, told = ''; tc.width = 1152; tc.height = 352;
-    function stamp(a) {
-      if (told === a) return tt; told = a; tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, 1152, 352); tg.font = '800 270px "Encode Sans",Arial'; tg.fontStretch = 'condensed';
-      const w = { '+': .52, ',': .27, ' ': .16, m: .84 }; let x = 6; tg.fillStyle = '#111'; tg.setTransform(1, 0, 0, 1.5, 0, 318); for (const ch of a) { const k = (w[ch] || .53) * 270; tg.fillText(ch, x + Math.max(0, k - tg.measureText(ch).width) / 2, 0, k); x += k; } /* k: browsers without fontStretch squeeze the sign into its place */ return tt = upload(tc, tt);
-    }
-
     /* ---- the layout decides: the still in the first screen and the sheet of the plan give scale and place, the camera follows */
     let W, H, V, S, KEY, top0, end; const deg = Math.PI / 180, slow = { n: 0, k: 1 };
     function layout() {
-      W = st.clientWidth; H = st.clientHeight; V = Math.min(H, innerHeight - parseFloat(getComputedStyle(st).top) - (ph ? 60 : 0)); /* V: the part of the stage one sees */ S = Math.min(ph ? 1.75 : Math.max(1.5, Math.min(2, devicePixelRatio)), Math.sqrt(5.5e6 / (W * H))) * slow.k; G.opt.w = Math.round(W * S); G.opt.h = Math.round(H * S);
+      W = st.clientWidth; H = st.clientHeight; fw = flag.offsetWidth; sf = parseFloat(getComputedStyle(body).getPropertyValue('--sf')) || 0; V = Math.min(H, innerHeight - parseFloat(getComputedStyle(st).top) - (ph ? 60 : 0)); /* V: the part of the stage one sees */ S = Math.min(ph ? 1.75 : Math.max(1.5, Math.min(2, devicePixelRatio)), Math.sqrt(5.5e6 / (W * H))) * slow.k; G.opt.w = Math.round(W * S); G.opt.h = Math.round(H * S);
       const b = st.getBoundingClientRect(), m = mod.getBoundingClientRect(), s = sheet.getBoundingClientRect(), p = sc.getBoundingClientRect(); top0 = p.top + scrollY - parseFloat(getComputedStyle(st).top); end = (p.height - H) / H; if (ph) { top0 += H * .3; end -= .3; } /* on the phone the first words pass before the cut begins */
       KEY = [
-        { x: -2.2, y: 7.4, z: 5.6, az: 40, el: 15, f: 2 * Math.atan(H * 40 / m.width / 2 / 78) / deg, ppm: m.width / 40, /* always 78 m away: the poster is the same view */ sx: m.left - b.left + m.width * .5, sy: m.top - b.top + m.height * .56 },
+        { x: -2.2, y: 7.4, z: 5.6, az: 40, el: 15, f: 2 * Math.atan(H * 40 / m.width / 2 / 78) / deg, ppm: m.width / 40, /* always 78 m away: the poster is the same view */ sx: m.left - b.left + m.width * .488, sy: m.top - b.top + m.height * .56 },
         { x: -2.2, y: 8.4, z: 7.2, az: 38, el: 34, f: 30, ppm: ph ? Math.min(W / 30, V / 48) : Math.min(W / 42, H / 29), sx: W * (ph ? .5 : .46), sy: ph ? V * .42 : H * .55 },
         { x: -2.2, y: 8.2, z: 4.4, az: 34, el: 43, f: 28, ppm: ph ? Math.min(W / 29, V / 48) : Math.min(W / 40, H / 27), sx: W * (ph ? .5 : .45), sy: ph ? V * .41 : H * .54 },
-        { x: -2.3, y: 7.9, z: 1.2, az: 25, el: 55, f: 26, ppm: ph ? Math.min(W / 27.5, V / 48) : Math.min(W / 37, H / 25), sx: W * (ph ? .5 : .44), sy: ph ? V * .43 : H * .56 },
+        { x: -2.3, y: 7.9, z: 1.2, az: 25, el: 55, f: 26, ppm: ph ? Math.min(W / 27.5, V / 48) : Math.min(W / (W < 1300 ? 46 : 38), H / 27), sx: W * (ph ? .5 : W < 1300 ? .4 : .43), sy: ph ? V * .43 : H * (W < 1300 ? .6 : .57) },
         { x: -2.35, y: 7.1, z: PLAN, az: 0, el: 90, f: 1, ppm: s.width / 25.5, sx: s.left - b.left + s.width / 2, sy: s.top - b.top + s.height / 2 }
       ];
     }
@@ -105,27 +99,30 @@ void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]
     function draw(o, zz) {
       G.begin([1, 1, 1]); const cam = camera(o || at(q)), z = zz || zq(q), h = z - FLOOR, rise = step(T[3], T[4], q), n = parts.length - 1, r = BOX.map((v, i) => lerp(v, FRAME[i], rise)), k = S / G.dpr, two = z > 4.3;
       const px = p => { const v = G.project(cam, p); return v ? [v.x * G.dpr / S, v.y * G.dpr / S] : [0, 0]; }, c = [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]], flat = z => quad(...c.map(p => [...p, z]));
-      /* the ground of the model: white paper on top, solid black where the section box cuts it */
-      solid(cam, flat(GROUND - .04), { col: [1, 1, 1] }); solid(cam, [[0, 1], [1, 2], [3, 0]].flatMap(([a, b]) => quad([...c[a], GROUND - 1], [...c[b], GROUND - 1], [...c[b], GROUND], [...c[a], GROUND])), { col: BLACK });
+      /* the ground of the model: white paper on top, solid navy where the section box cuts it */
+      solid(cam, flat(GROUND - .04), { col: [1, 1, 1] }); solid(cam, [[0, 1], [1, 2], [3, 0]].flatMap(([a, b]) => quad([...c[a], GROUND - 1], [...c[b], GROUND - 1], [...c[b], GROUND], [...c[a], GROUND])), { col: NAVY });
       if (z > 8.35) { if (z < TIP - .4) solid(cam, flat(8.12), { t1: floor(0), mix: [2, 0, 0] }); } else solid(cam, flat(two ? 4.24 : -.03), { t1: floor(two ? 2 : 1), mix: [2, 0, 0] });
       /* a dark core inside the outer walls: the far side does not shine through the windows */
-      const core = []; for (const [w, a, b] of [[A.c1, GROUND + .2, Math.min(z, 4.1)], [A.c2, 4.1, Math.min(z, 8.2)]]) if (b > a) for (const s of w) core.push(...quad([s[0], s[1], a], [s[2], s[3], a], [s[2], s[3], b], [s[0], s[1], b])); solid(cam, core, { col: [.23, .225, .215] });
-      const sz = i => SZ[Math.min(n, i)] * lerp(1, .88, rise); parts.forEach(c => G.points(c, cam, { sh, size: sz(3), min: 1.15 * k, max: 24 * k, cut: [[0, 0, 1, -z]], cutW: z < 8.35 ? 0 : .06, cutC: [.87, .08, .04], a: r.map((v, i) => v + (i % 2 ? -.06 : .06) * rise), b: [sz(2), 0, z, 0] }));
+      const core = []; for (const [w, a, b] of [[A.c1, GROUND + .2, Math.min(z, 4.1)], [A.c2, 4.1, Math.min(z, 8.2)]]) if (b > a) for (const s of w) core.push(...quad([s[0], s[1], a], [s[2], s[3], a], [s[2], s[3], b], [s[0], s[1], b])); solid(cam, core, { col: [.212, .212, .212] });
+      const sz = i => SZ[Math.min(n, i)] * lerp(1, .88, rise); parts.forEach(c => G.points(c, cam, { sh, size: sz(3), min: 1.15 * k, max: 24 * k, cut: [[0, 0, 1, -z]], cutW: z < 8.35 ? 0 : .06, cutC: SKY, a: r.map((v, i) => v + (i % 2 ? -.06 : .06) * rise), b: [sz(2), 0, z, 0] }));
       /* the cut: nothing stands above it */
-      if (z > 8.4) {
+      const cut = () => { if (z > 8.4) {
         gl.useProgram(R.p); gl.uniformMatrix4fv(R.u.uV, false, cam.V); gl.uniformMatrix4fv(R.u.uP, false, cam.P); gl.uniform4fv(R.u.uR, RMAP); gl.uniform1i(R.u.uT, 0); gl.uniform1f(R.u.uZ, z); gl.uniform2f(R.u.uE, .05 / RMAP[2], .05 / RMAP[3]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, roof); gl.depthFunc(gl.ALWAYS); put(quad([RMAP[0], RMAP[1] - RMAP[3], z], [RMAP[0] + RMAP[2], RMAP[1] - RMAP[3], z], [RMAP[0] + RMAP[2], RMAP[1], z], [RMAP[0], RMAP[1], z])); gl.depthFunc(gl.LEQUAL);
-        const d = DOME, w = z > d[3] ? d[2] * Math.sqrt(Math.max(0, 1 - ((z - d[3]) / (d[4] - d[3])) ** 2)) : z > 10.95 ? 2.12 : 0; if (w) { const i = z > d[3] ? Math.max(0, w - .12) : 1.25; solid(cam, band(circle(w + .05, z), circle(Math.max(0, i - .05), z)), { col: [.863, .078, .039], top: 1 }); solid(cam, band(circle(w, z), circle(i, z)), { col: BLACK, top: 1 }); }
+        const d = DOME, w = z > d[3] ? d[2] * Math.sqrt(Math.max(0, 1 - ((z - d[3]) / (d[4] - d[3])) ** 2)) : z > 10.95 ? 2.12 : 0; if (w) { const i = z > d[3] ? Math.max(0, w - .12) : 1.25; solid(cam, band(circle(w + .05, z), circle(Math.max(0, i - .05), z)), { col: SKY, top: 1 }); solid(cam, band(circle(w, z), circle(i, z)), { col: NAVY, top: 1 }); }
       } else {
         const m = z > 7.9 ? [1, 1, 0] : z > 7.2 ? [1, 2, step(7.9, 7.75, z)] : z > 4.38 ? [2, 3, step(7.2, 7, z)] : z > 3.96 ? [3, 4, step(4.38, 4.32, z)] : z > 3.05 ? [4, 5, step(3.96, 3.84, z)] : [5, 6, step(3.05, 2.85, z)];
         solid(cam, flat(z + .004), { t1: cutTex(m[0]), t2: cutTex(m[1]), mix: [1, m[2], 0], top: 1 });
-      }
-      const i = h > 9.9 ? 0 : h > 8.1 ? 1 : h > 4.1 ? 2 : 3, al = o && o.al != null ? o.al : 1 - step(T[3] + .02, T[3] + .2, q), [x, y, tw, th] = TXT;
-      if (al) solid(cam, quad([x, y - th, z + .01], [x + tw, y - th, z + .01], [x + tw, y, z + .01], [x, y, z + .01]), { t1: stamp('+' + TM.num(h, 2) + ' m'), map: TXT, mix: [2, 0, 0], al, top: 1 });
+      } }; cut();
+      const i = h > 9.9 ? 0 : h > 8.1 ? 1 : h > 4.1 ? 2 : 3, al = o && o.al != null ? o.al : 1 - step(T[3] + .02, T[3] + .2, q);
       G.end(cam, { edl: .55 * Math.pow(cam.D / 56, .9), rad: 1.2 * k });
-      /* the plane itself is one thin red frame; seen from above it is the frame of the drawing */
+      /* the plane is a sheet of sky-blue glass: what lies under it is seen through it, what it cuts stays clean */
+      const gls = (o && o.gl != null ? o.gl : .2) * (1 - rise); if (gls > .01) { solid(cam, flat(z), { t1: glass, map: [r[0], r[3], r[1] - r[0], r[3] - r[2]], mix: [2, 0, 0], al: gls }); cut(); }
+      /* its height stands upright on the far corner of the plane, on wide screens on the right one */
+      const f = px([...c[ph ? 3 : 2], z]), tx = '+' + TM.num(h, 2) + '\u00a0m'; if (flag.textContent !== tx) flag.textContent = tx; flag.style.opacity = al; flag.style.transform = `translate(${clamp(f[0], fw / (ph ? 2 : 1) + 8, W - (ph ? fw / 2 : sf + 6)).toFixed(1)}px,${f[1].toFixed(1)}px) translate(${ph ? -50 : -100}%,-100%)`;
+      /* the plane itself is one thin frame; seen from above it is the frame of the drawing */
       red.setAttribute('d', 'M' + c.map(p => px([...p, z]).map(v => v.toFixed(1)).join(' ')).join('L') + 'Z'); const d = clamp((q - T[4]) / (T[5] - T[4]), 0, 1);
       const hot = q > (ph ? .18 : .3) && q < T[4] - .24 ? i : -1; if (hot !== lvl) { lvl = hot; lv.forEach((l, j) => l.classList.toggle('on', j === hot)); }
-      red.style.stroke = `rgb(${Math.round(lerp(220, 17, d))},${Math.round(lerp(20, 17, d))},${Math.round(lerp(10, 17, d))})`; tool.scroll(d); pl.classList.toggle('near', q > T[4] - (ph ? .06 : .2)); hero.classList.toggle('off', q > (ph ? .7 : .5)); if (!ph) hero.style.opacity = 1 - step(.1, .4, q);
+      red.style.stroke = `rgb(${[0, 1, 2].map(i => Math.round(255 * lerp(SKY[i], NAVY[i], d)))})`; red.style.strokeWidth = lerp(3, 1.6, d); tool.scroll(d); pl.classList.toggle('near', q > T[4] - (ph ? .06 : .2)); hero.classList.toggle('off', q > (ph ? .7 : .5)); if (!ph) hero.style.opacity = 1 - step(.1, .4, q);
       if (!shown && parts.length) { shown = 1; cv.classList.add('on'); mod.classList.add('off'); }
     }
     let raf = 0, last = 0;
@@ -134,7 +131,7 @@ void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]
       const d = to - q; q = Math.abs(d) < .0006 ? to : q + d * (1 - Math.exp(-dt * 10)); if ((d || dirty) && parts.length) { dirty = 0; draw(); }
       if (q !== to) { slow.n = gap > 34 && gap < 400 ? slow.n + 1 : Math.max(0, slow.n - 1); if (slow.n > 14 && slow.k > .55) { slow.k *= .72; slow.n = 0; layout(); } kick(); } else last = 0; /* a weak computer gets a coarser picture, not a slower one */
     }
-    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); }, again = () => { if (dead) return; layout(); told = ''; dirty = 1; kick(); };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); }, again = () => { if (dead) return; layout(); dirty = 1; kick(); };
     /* the phone may take the graphics memory away while the page sleeps: start again on a new canvas, after three times stay with the pictures */
     cv.dataset.own = 1; cv.addEventListener('webglcontextlost', () => { dead = true; scene.lost = (scene.lost || 0) + 1; mod.classList.toggle('off', q > .3); const c = cv.cloneNode(); c.className = ''; cv.replaceWith(c); if (scene.lost < 4) setTimeout(scene, 500); else { mod.classList.remove('off'); body.classList.remove('live', 'drawn'); hero.classList.remove('off'); hero.style.opacity = ''; } });
     let w0 = innerWidth, h0 = innerHeight; addEventListener('resize', () => { if (ph && innerWidth === w0 && Math.abs(innerHeight - h0) < 140) return; w0 = innerWidth; h0 = innerHeight; again(); });
@@ -172,10 +169,10 @@ void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]
   })();
   scene();
 
-  /* ------------------------------------------------ 3 pictures follow the list: the red line cuts the old one away */
+  /* ------------------------------------------------ 3 pictures follow the list: the plane cuts the old one away */
   $$('.sv').forEach(sv => {
     const f = $('.pic', sv), L = $$('[data-pic]', sv); if (!f || !matchMedia('(hover:hover)').matches) return;
-    const show = a => { const k = a.dataset.pic; if (a.classList.contains('on')) return; L.forEach(x => x.classList.toggle('on', x === a)); const cp = $('figcaption', f); $('b', cp).textContent = $('b', a).textContent; $('span', cp).textContent = $('span', a).textContent; const i = new Image(); i.alt = ''; if (/^brez/.test(k)) i.className = 'dwg'; i.onload = () => { if (!a.classList.contains('on')) return; $$('u', f).forEach(u => u.remove()); i.classList.add('new'); cp.before(i, document.createElement('u')); setTimeout(() => $$('img', f).slice(0, -1).forEach(o => o.remove()), 600); }; i.src = `../img/${k}.webp`; i.style.setProperty('--p', a.dataset.at || '50%'); };
+    const show = a => { const k = a.dataset.pic; if (a.classList.contains('on')) return; L.forEach(x => x.classList.toggle('on', x === a)); const cp = $('figcaption', f); $('b', cp).textContent = $('b', a).textContent; $('span', cp).textContent = $('span', a).textContent; const i = new Image(); i.alt = ''; if (/^brez/.test(k)) i.className = 'dwg'; i.onload = () => { if (!a.classList.contains('on')) return; $$('u', f).forEach(u => u.remove()); i.classList.add('new'); cp.before(i, document.createElement('u')); setTimeout(() => $$('img', f).slice(0, -1).forEach(o => o.remove()), 600); }; i.src = `../${/^(sulinys-debesis|debesis-(fasadas|kolonos)|stogas-modelis)$/.test(k) ? 'duom/d23' : 'img'}/${k}.webp`; i.style.setProperty('--p', a.dataset.at || '50%'); };
     L.forEach(a => { a.addEventListener('mouseenter', () => show(a)); a.addEventListener('focus', () => show(a)); });
   });
 
@@ -188,7 +185,7 @@ void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]
     A[1].addEventListener('click', e => { if (!TM.pj) return; e.preventDefault(); scrollTo({ top: TM.pj.y(4), behavior: 'smooth' }); });
   })();
 
-  /* ------------------------------------------------ 5 inner pages: the key plan is drawn from the real rooms, the current one is red */
+  /* ------------------------------------------------ 5 inner pages: the key plan is drawn from the real rooms, the current one is sky blue */
   (function () {
     const fp = $('.fp'), key = $('.key'); if (!fp || !key) return; const R = $$('.r,.wing', fp), L = $$('ol a', key), NS = 'http://www.w3.org/2000/svg', b = $('.key-b', key), N = Math.max(...R.map(r => +r.dataset.n || 0)); let svg = null, raf = 0;
     const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
@@ -223,7 +220,7 @@ void main(){if(S(uv)<.5)discard;float e=1.;for(int i=0;i<8;i++)e=min(e,S(uv+K[i]
     const q = $('[data-find]', fp), n = $('.fnd', fp); if (q) q.addEventListener('input', () => { const c = $$('.wing li:not([hidden])', fp).length; n.textContent = q.value.trim() && c ? `Rasta: ${c}` : ''; fp.classList.toggle('seek', !!q.value.trim()); });
   })();
 
-  /* ------------------------------------------------ 6 pictures of one view: the red line stands still while the page moves; the vertical cut has two of them */
+  /* ------------------------------------------------ 6 pictures of one view: the line stands still while the page moves; the vertical cut has two of them */
   (function () {
     const P = $$('.pr-in'), X = $$('.tr-in'); if (!(P.length + X.length) || TM.calm) return; let raf = 0;
     for (const p of X) if (p.parentNode.matches('.pin') && innerHeight > 519) p.parentNode.classList.add('go'); /* on the first page the picture waits until both lines have passed it */

@@ -48,7 +48,7 @@
   /* 2. order builder: three answers, one summary */
   const bf = one('[data-build]'); if (bf) {
     const J = JSON.parse(one('[data-bd]').textContent), cols = $('[data-c]', bf), box = one('.bs', bf), pic = one('.bp img', bf), A = [0, 0, 1], LV = ['LOD 200, ±30 mm', 'LOD 300, ±30 arba ±15 mm', 'LOD 400, ±30 arba ±15 mm'], ck = '<svg class="ck" viewBox="0 0 18 14" aria-hidden="true"><path d="M1.5 7.2 6.6 12 16.5 2"/></svg>'; let own = false;
-    const svc = () => J.w[A[0]][1][A[1]][1], lod = s => J.s[s].o[0][0] === 'LOD 200';
+    const svc = () => J.w[A[0]][1][A[1]][1], lod = s => /^LOD/.test(J.s[s].o[0][1]);
     const list = (n, o) => { cols[n].innerHTML = o.map(([t, u], i) => `<label class="op"><input type="radio" name="bd${n}" value="${i}"${A[n] === i ? ' checked' : ''}><i>${ck}</i><span>${t}${u && n === 2 ? `<em>${u}</em>` : ''}</span></label>`).join(''); };
     const draw = from => {
       const k = svc(), s = J.s[k]; if (from < 1) list(0, J.w.map(x => [x[0]])); if (from < 2) list(1, J.w[A[0]][1]);
@@ -58,7 +58,7 @@
       one('dl', box).innerHTML = [...s.q, ...(lod(k) ? [['Detalumas', LV[A[2]]]] : A[2] < 0 ? [] : [[s.t, s.o[A[2]][0]]]), ['Kaina', s.p]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     };
     bf.addEventListener('change', e => { const n = +e.target.name.slice(2), was = svc(); own = true; A[n] = +e.target.value; if (n === 0) A[1] = 0; if (svc() !== was && J.s[svc()].t !== J.s[was].t) A[2] = lod(svc()) ? 1 : -1; draw(n + 1); });
-    one('[data-to]', bf).addEventListener('click', () => { const s = J.s[svc()], w = J.w[A[0]]; TM.pick(svc(), `${w[0]}: ${w[1][A[1]][0].replace(/^./, c => /[A-ZŠŽ]{2}|^3/.test(w[1][A[1]][0].slice(0, 2)) ? c : c.toLowerCase())}.${A[2] < 0 ? '' : ` ${s.t}: ${s.o[A[2]][0]}.`}`); });
+    one('[data-to]', bf).addEventListener('click', () => { const s = J.s[svc()], w = J.w[A[0]]; TM.pick(svc(), `${w[0]}: ${w[1][A[1]][0].replace(/^./, c => /[A-ZŠŽ]{2}|^3/.test(w[1][A[1]][0].slice(0, 2)) ? c : c.toLowerCase())}.${A[2] < 0 ? '' : ` ${s.t}: ${lod(svc()) ? s.o[A[2]][0].toLowerCase() + ' (' + s.o[A[2]][1].slice(0, 7) + ')' : s.o[A[2]][0]}.`}`); });
     document.addEventListener('stop', e => { const k = e.detail - 1; if (!own && k >= 0 && e.target.dataset.live === 'lod' && lod(svc()) && A[2] !== k) { A[2] = k; draw(2); } });
     draw(0);
   }

@@ -37,10 +37,12 @@
   $('[data-kam]').forEach(k => {
     const gs = $('[data-g]', k), mk = k.querySelector('.mk'), line = () => { const h = k.querySelector('.kg.on button'); if (h && wide.matches) { mk.style.left = h.offsetLeft + 'px'; mk.style.width = h.offsetWidth + 'px'; } };
     gs.forEach(g => g.querySelector('button').addEventListener('click', () => {
-      const was = g.classList.contains('on');
-      gs.forEach(x => { const on = x === g && (wide.matches || !was); x.classList.toggle('on', on); x.querySelector('button').setAttribute('aria-expanded', on); });
-      line();
+      const was = g.classList.contains('op');
+      if (wide.matches) gs.forEach(x => x.classList.toggle('on', x === g)); else gs.forEach(x => x.classList.toggle('op', x === g && !was));
+      say(); line();
     }));
+    /* on a computer one group is always open, on a phone all are closed until the visitor picks his own */
+    const say = () => gs.forEach(x => x.querySelector('button').setAttribute('aria-expanded', x.classList.contains(wide.matches ? 'on' : 'op'))); say(); wide.addEventListener('change', say);
     line(); addEventListener('resize', line); document.fonts && document.fonts.ready.then(line);
     /* the pictures are fetched before they are asked for: those of the open group when the panel comes near, those of another when the pointer is on its name */
     const warm = g => $('.mo img', g).forEach(i => { if (i.loading === 'lazy') i.loading = 'eager'; });

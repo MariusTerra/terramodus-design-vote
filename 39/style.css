@@ -104,7 +104,7 @@ a{color:var(--navy)}
 /* service: the sign stays where it stood on the first page, the words change */
 .sv{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr);grid-template-rows:minmax(0,1fr) auto;min-height:calc(100svh - var(--demo) - var(--hd));background:#fff}
 .s-t{padding:20px 34px 30px var(--p);display:flex;flex-direction:column;justify-content:center}.s-t h1{font-size:clamp(38px,3.7vw,68px);margin-left:-.03em}.s-t .lead{margin-top:20px}.s-t .cta{margin-top:26px}
-.crumbs{font-size:15px;margin-bottom:auto;padding-bottom:20px}.crumbs ol{display:flex;flex-wrap:wrap;gap:0 10px}.crumbs li+li::before{content:"/";margin-right:10px;color:#6b6e6d}.crumbs a{text-decoration:none;font-weight:600}.crumbs a:hover{text-decoration:underline}
+.crumbs{font-size:15px;margin-bottom:auto;padding-bottom:20px}.crumbs ol{display:flex;flex-wrap:wrap;gap:0 10px}.crumbs li+li::before{content:"/";margin-right:10px;color:#363636}.crumbs a{text-decoration:none;font-weight:600}.crumbs a:hover{text-decoration:underline}
 .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;margin-top:28px;margin-bottom:auto}.quick div{border-top:4px solid var(--navy);padding-top:10px}.quick div:nth-child(1){border-color:var(--sky)}.quick div:nth-child(2){border-color:var(--mint)}.quick dt{font-size:15px}.quick dd{color:var(--navy);font-weight:750;font-size:18px;line-height:1.2;margin-top:3px}.quick a{text-decoration-thickness:2px}
 .sv .st{background:var(--g1);min-height:520px}.sv .st-b{bottom:64px}
 .leg{position:absolute;right:var(--p);bottom:0;height:64px;display:flex;align-items:center;font-size:15.5px;color:var(--ink)}
@@ -132,7 +132,7 @@ a{color:var(--navy)}
 
 /* works, one after another */
 .prj .p-t{padding:40px var(--p) 40px clamp(24px,4vw,70px);align-self:center}.prj li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);min-height:clamp(440px,46vw,760px)}.prj ol>li:nth-child(even) .st{order:2}.prj ol>li:nth-child(even){grid-template-columns:minmax(0,3fr) minmax(0,4fr)}.prj ol>li:nth-child(even) .p-t{padding:40px clamp(24px,4vw,70px) 40px var(--p)}
-.prj .st{background:var(--g1)}.prj ol>li:nth-child(even) .st{background:#d3d5d5}.prj ol>li:nth-child(3n+2) .st{background:var(--g1)}.prj h2{font-size:clamp(30px,3.2vw,58px)}.p-k{color:var(--ink);font-size:16px;margin-bottom:12px}.p-t h2+p{margin-top:18px}.p-t dl{display:grid;gap:0;margin:24px 0 20px}.p-t dl div{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:16px;border-top:2px solid var(--g1);padding:9px 0}.p-t dd{font-weight:880;font-size:clamp(22px,2vw,34px);letter-spacing:-.035em;color:var(--navy);line-height:1.1;white-space:nowrap}
+.prj .st{background:var(--g1)}.prj ol>li:nth-child(even) .st{background:#E1E1E1}.prj ol>li:nth-child(3n+2) .st{background:var(--g1)}.prj h2{font-size:clamp(30px,3.2vw,58px)}.p-k{color:var(--ink);font-size:16px;margin-bottom:12px}.p-t h2+p{margin-top:18px}.p-t dl{display:grid;gap:0;margin:24px 0 20px}.p-t dl div{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:16px;border-top:2px solid var(--g1);padding:9px 0}.p-t dd{font-weight:880;font-size:clamp(22px,2vw,34px);letter-spacing:-.035em;color:var(--navy);line-height:1.1;white-space:nowrap}
 .prj.one .lk{display:inline-block;margin-top:20px}
 
 /* about */
@@ -218,3 +218,6 @@ a{color:var(--navy)}
 @media(max-width:760px) and (max-height:740px){.h-t{padding-top:12px}.h-t h1{font-size:clamp(35px,10.4vw,54px)}.h-t .lead{font-size:15.5px;line-height:1.34;margin-top:8px}.hero .h-n .z{display:none}.hero .h-n a{display:flex;align-items:center;min-height:50px;padding:2px 0 3px 8px}}
 @media(min-width:1700px){body{font-size:20px}.lead{font-size:23px}.h-n b,.post b{font-size:19px}.h-n span,.post li span{font-size:16.5px}.hero .h-n{height:186px}.h-z{bottom:190px}.h-c{bottom:204px;width:260px;font-size:18px}.h-c b{font-size:19px}.hd nav a{font-size:18px}.hd>.tel{font-size:19.5px}.k-f p{font-size:18px}.k-f label span{font-size:18px}}
 @media(max-width:760px){#kaina{scroll-margin-top:86px}}
+
+/* where tabs lead back, the picture needs no cross */
+[data-win]:has(.tabs) .w.on::after{content:none}

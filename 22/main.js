@@ -29,9 +29,14 @@ window.D22={"c":[62,-92,160],"d":300,"el":20,"az":200,"p":{"pastatu-skenavimas":
       return p;
     }
     const q = D.p[id], a = arts[i], f = $('.ban', a), tx = $('.tx', a);
-    const y0 = w ? 0 : f.offsetHeight, y1 = w ? H - (bar ? 60 : 0) : tx.offsetTop, h = Math.max(80, y1 - y0), x = w ? Math.min(.72 * W, Math.max(.62 * W, .52 * h + tx.offsetLeft + tx.offsetWidth + 18)) : W * .6, L = w ? .56 : .80, T = w ? 1 : .56;
-    put.push(() => { a.style.setProperty('--x', w ? x.toFixed(1) + 'px' : '60%'); a.style.setProperty('--by', w ? 'var(--bh)' : y0 + 'px'); }); /* the points begin to the right of the words */
-    const u = q.hm / q.d, pic = $('.pic', a); let own = null;
+    const rs = $('.res', a); a.rb = rs ? f.offsetHeight + rs.offsetHeight : 0; const pic = $('.pic', a), duo = pic && pic.classList.contains('duo'); let x = w ? Math.min(.72 * W, Math.max(.62 * W, .52 * Math.max(80, H - (bar ? 60 : 0)) + tx.offsetLeft + tx.offsetWidth + 18)) : W * .6, D2 = null;
+    if (duo) { /* scan and drawing of one facade in one frame under the flag; the pole stands on the border of the two and takes the flag with it */
+      const [su, sv] = pic.dataset.o.split(' ').map(Number), m = $('.im img', pic), A = m.getAttribute('height') / m.getAttribute('width'), l = w ? tx.offsetLeft + tx.offsetWidth + 34 : 12, lo = f.offsetHeight + (w ? 10 : rs ? rs.offsetHeight + 6 : 6), hi = (w ? H - 20 : tx.offsetTop - 4), bw = W - l - (w ? 20 : 4), iw = Math.min(bw, (hi - lo) / A), ih = iw * A, y = lo + (hi - lo - ih) * (w ? .6 : .7), x0 = l + (bw - iw) * su;
+      x = x0 + su * iw; /* the same for every size of the picture, so the flag and its title keep their width */ D2 = { own: { x, y: y + sv * ih, box: [0, 0, W, H], im: [x0, y, iw, ih] }, img: '' };
+    }
+    const y0 = w ? 0 : f.offsetHeight, y1 = w ? H - (bar ? 60 : 0) : tx.offsetTop, h = Math.max(80, y1 - y0), L = w ? .56 : .80, T = w ? 1 : .56;
+    put.push(() => { a.style.setProperty('--x', w || duo ? x.toFixed(1) + 'px' : '60%'); if (!orb) a.style.setProperty('--rh', f.offsetHeight + 'px'); a.style.setProperty('--by', w ? 'var(--bh)' : y0 + 'px'); }); /* the points begin to the right of the words */
+    if (duo) return D2; const u = q.hm / q.d; let own = null;
     if (pic) { /* the service's own picture: its spot stands under the pole */
       const [su, sv, all] = pic.dataset.o.split(' ').map(Number), m = $('.im img', pic), A = m.getAttribute('height') / m.getAttribute('width');
       const l = w ? tx.offsetLeft + tx.offsetWidth + 30 : 0, t = w && !orb ? 0 : f.offsetHeight, bw = W - l, bh = y1 - t, lo = w && !orb ? f.offsetHeight : 0, px = x - l, fit = [px / su, (bw - px) / (1 - su), (all ? bh - lo : bh) / A];
@@ -132,9 +137,9 @@ o=vec4(col,1.);}`;
     const top = orb && orb.offsetTop - $('.hd').offsetHeight, h1 = orb && $('h1', stage), fl = orb && wide.matches ? $$('.nf', stage).map(e => [e.dataset.n, e, e.offsetWidth, e.offsetHeight]) : []; NF = { f: Object.fromEntries(fl.map(f => [f[0], f.slice(1)])) }; if (h1) { const r = document.createRange(); r.selectNodeContents(h1); NF.l = r.getBoundingClientRect().right + 14; } stage.classList.remove('ms'); put.forEach(f => f());
     arts.forEach((a, i) => {
       const p = P[i], o = p.own, s = $('.sc', a), at = (e, r) => { e.style.cssText = `left:${r[0].toFixed(1)}px;top:${r[1].toFixed(1)}px;width:${r[2].toFixed(1)}px;height:${r[3].toFixed(1)}px`; }; if (!s) return;
-      if (o) { at($('.im', s), o.box); at($('.im img', s), o.im); const far = $('.far img', a); if (far && wide.matches) { const r = rect(p); r[0] -= o.x + 1.5; at(far, r); } } else at($('img', s), rect(p));
+      if (o) { at($('.im', s), o.box); at($('.fr', s) || $('.im img', s), o.im); const far = $('.far img', a); if (far && wide.matches) { const r = rect(p); r[0] -= o.x + 1.5; at(far, r); } } else at($('img', s), rect(p));
       const e = o || p; s.style.setProperty('--px', e.x.toFixed(1) + 'px'); s.style.setProperty('--py', e.y.toFixed(1) + 'px');
-      if (!wide.matches) { const c = $('figcaption', s); c.classList.toggle('lf', !o && !!D.p[ids[i]].lf || e.x + 27 + c.textContent.length * 8.1 > W - 6); }
+      if (!wide.matches) { if (s.classList.contains('duo')) return; const c = $('figcaption', s); c.classList.toggle('lf', !o && !!D.p[ids[i]].lf || e.x + 27 + c.textContent.length * 8.1 > W - 6 || e.y - 18 < a.rb); /* never under the picture of the result */ }
     });
     if (!orb) return; lay(poster, P[0]);
     if (wide.matches) flags(P[0]); else $$('.nf', stage).forEach(e => e.removeAttribute('style'));
@@ -195,6 +200,7 @@ o=vec4(col,1.);}`;
     addEventListener('keydown', e => { if (/^Arrow(Left|Right)$/.test(e.key) && !e.target.closest('input,textarea,select,dialog') && scrollY < base + orb.offsetHeight - innerHeight) { e.preventDefault(); go(clamp(cur + (e.key === 'ArrowRight' ? 1 : -1), 0, N - 1)); } });
     if (document.readyState === 'complete') start(); else addEventListener('load', () => setTimeout(start, 200));
   }
+  if (orb) { const b = $('.m-bar .p'); b && b.addEventListener('click', () => { if (cur > 0 && scrollY < base + orb.offsetHeight - innerHeight) TM.pick(ids[cur]); }); } /* the form at the end knows from which service one came */
   if (window.IntersectionObserver) new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) { dirty = 1; wake(); } }).observe(stage);
   let w0 = innerWidth, h0 = innerHeight; const again = () => { const k = cur, y = scrollY; measure(); if (orb && y > base + dwell && k > 0 && where() !== k) go(k); if (front) box = P[cur].w; dirty = 1; wake(); };
   addEventListener('resize', () => { if (innerWidth === w0 && small && Math.abs(innerHeight - h0) < 130) return; w0 = innerWidth; h0 = innerHeight; again(); }); addEventListener('load', again); document.fonts && document.fonts.ready.then(again);

@@ -149,7 +149,7 @@ vec4 at(vec2 q){vec3 w=uO+uU*q.x+uV*q.y;if(dot(uD,uD)>0.)w+=uD*(textureLod(uH,q,
   /* rooms: on small and low screens only the figures, there also without the small rooms */
   const low = h => box.clientHeight < h, few = () => small || low(620);
   const NAMED = { 202: 1, 204: 1, 208: 1, 216: 1, 217: 1, 219: 1 }, TINY = { 212: 1 }, SMALL = { 205: 1, 206: 1, 207: 1, 209: 1, 217: 1 };
-  const names = () => Object.keys(J.rooms).filter(k => !TINY[k] && !(few() && SMALL[k])).map(k => { const r = J.rooms[k], tight = small || low(700) || box.clientWidth < 1180; return { p: [r.c[0] / 100, r.c[1] / 100, Z1 + .05], t: (tight || !NAMED[k] ? '' : `<b>${r.n}</b>`) + r.a.toFixed(1).replace('.', ',') + (few() && k !== '201' ? '' : ' m²'), c: 'pat', k }; });
+  const names = () => Object.keys(J.rooms).filter(k => !TINY[k] && !(few() && SMALL[k])).map(k => { const r = J.rooms[k], tight = small || low(700) || box.clientWidth < 1180; return { p: [r.c[0] / 100, r.c[1] / 100, Z1 + .05], t: (tight || !NAMED[k] ? '' : `<b>${r.n}</b>`) + r.a.toFixed(1).replace('.', ',') + ((few() || tight) && k !== '201' ? '' : ' m²'), c: 'pat', k }; });
   const S = {
     pilnas: { az: 34, el: 15, fov: 26, fit: WHOLE, L: {} },
     maketas: { az: 34, el: 17, fov: 26, fit: WHOLE, L: {} },

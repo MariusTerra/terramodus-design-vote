@@ -122,12 +122,12 @@
     }
     bar(k); if (table && performance.now() - wt > 90) where();
     // the mat: one square = one metre at 1:100, every fifth line stronger, numbers in metres
-    g2.setTransform(D, 0, 0, D, 0, 0); g2.fillStyle = '#0D503D'; g2.fillRect(0, 0, W, H); const st = k < 13 ? 5 : 1, a1 = new Path2D(), b1 = new Path2D(), e = .5 / D;
+    g2.setTransform(D, 0, 0, D, 0, 0); g2.fillStyle = '#1B2968'; g2.fillRect(0, 0, W, H); const st = k < 13 ? 5 : 1, a1 = new Path2D(), b1 = new Path2D(), e = .5 / D;
     for (let a = Math.ceil(x0 / st) * st; a < x0 + vw; a += st) { const X = px((a - x0) * k) + e, q = a % 5 ? a1 : b1; q.moveTo(X, 0); q.lineTo(X, H); }
     for (let a = Math.ceil(y0 / st) * st; a < y0 + vh; a += st) { const Y = px((a - y0) * k) + e, q = a % 5 ? a1 : b1; q.moveTo(0, Y); q.lineTo(W, Y); }
-    g2.lineWidth = 1; g2.strokeStyle = 'rgba(255,255,255,.13)'; g2.stroke(a1); g2.strokeStyle = 'rgba(255,255,255,.3)'; g2.stroke(b1);
+    g2.lineWidth = 1; g2.strokeStyle = 'rgba(63,173,226,.2)'; g2.stroke(a1); g2.strokeStyle = 'rgba(63,173,226,.5)'; g2.stroke(b1);
     if (k > 20) {
-      g2.font = '500 14px "Stack Sans Text",Arial,sans-serif'; g2.fillStyle = 'rgba(255,255,255,.62)'; g2.textBaseline = 'alphabetic';
+      g2.font = '500 14px "Stack Sans Text",Arial,sans-serif'; g2.fillStyle = '#B2B4B3'; g2.textBaseline = 'alphabetic';
       const n = v => (v < 0 ? '−' : '') + Math.abs(v), hx = phone ? 10 : 30, hy = 15, w1 = 46 / k, h1 = 20 / k, lie = []; // printed along every third strong line, as on a cutting mat
       for (const p of P) if (!p.gap) { const r = spot(p, p.i, p.j); for (const q of p.pt) lie.push([r[0] + q[0], r[1] + q[1], r[0] + q[0] + q[2], r[1] + q[1] + q[3]]); }
       const put = (a, b, t) => { if (!lie.some(r => a + w1 > r[0] && a < r[2] && b > r[1] && b - h1 < r[3])) g2.fillText(t, (a - x0) * k + 5, (b - y0) * k - 5); }; // only on the free mat, never through a drawing

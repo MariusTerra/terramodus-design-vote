@@ -50,8 +50,13 @@
   const go = () => { q = 0; const m = innerWidth / 2; li.forEach(l => { const r = l.getBoundingClientRect(), d = Math.min(1, Math.abs(r.left + r.width / 2 - m) / r.width); l.querySelector('.im').style.setProperty('--p', Math.min(1, Math.max(0, d * 1.25 - .12)).toFixed(3)); l.style.zIndex = d < .5 ? 2 : 1; }); };
   f.addEventListener('scroll', () => q ||= requestAnimationFrame(go), { passive: true }); addEventListener('resize', go); go();
 })();
-/* ---- a picture on its box: one press turns it flat, one more puts it back */
-document.addEventListener('click', e => { const b = e.target.closest('.cube button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') != 'true'); });
+/* ---- a picture on its box: it turns flat by itself when it is seen; one press puts it back on the box */
+document.addEventListener('click', e => { const b = e.target.closest('.cube button'); if (b) { b.dataset.own = 1; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') != 'true'); } });
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, all = document.querySelectorAll('.cube button'), flat = b => { if (!b.dataset.own) b.setAttribute('aria-pressed', true); };
+  if (calm || !('IntersectionObserver' in window)) return all.forEach(flat);
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); setTimeout(flat, 750, e.target); } }), { threshold: .55 }); all.forEach(b => io.observe(b));
+})();
 /* ---- who for: a bay of the building lights up and shows its questions */
 (() => {
   const a = [...document.querySelectorAll('[data-bays] .bays a')], q = document.querySelectorAll('.qs'), f = document.querySelectorAll('.by'); if (!a.length) return;

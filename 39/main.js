@@ -75,6 +75,7 @@ const Z={"T":[[114.3,99.0,-30,1.32,1.32],[-228.6,-231.0,30,1.32,1.32],[0.0,33.0,
     const set = i => { w.forEach(x => x.classList.toggle('on', x.dataset.w === i)); t.forEach(x => { const on = x.dataset.w === i || (i === '-1' && x.dataset.w === '-1'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); };
     $('[data-w]', b).forEach(x => x.addEventListener('click', () => set(x.classList.contains('on') && x.dataset.w !== '-1' ? '-1' : x.dataset.w)));
     b.addEventListener('keydown', e => { if (e.key === 'Escape') set('-1'); });
+    if (b.querySelector('.tabs') && b.querySelector('.w0 img.dwg')) { let own = false; b.addEventListener('pointerdown', () => { own = true; }); b.addEventListener('keydown', () => { own = true; }); setTimeout(() => { if (!own) set('0'); }, TM.calm ? 0 : 1300); }
   });
 
   /* Price: the bigger the piece, the more work. All pieces grow from the joint of the mark. */

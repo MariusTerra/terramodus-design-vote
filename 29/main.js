@@ -1,7 +1,8 @@
 /* 29 Tikras dydis: one CSS variable, --mm, is the size of a real millimetre on this screen. The wall, the plans and the bands are all drawn with it. */
 (() => {
   const D = document, root = D.documentElement, $ = (s, r) => [...(r || D).querySelectorAll(s)], { calm, phone, clamp, lerp, ease, num } = TM;
-  const INK = '#0A0A0A', G = [0, 217, 179], dprMax = phone ? 2.5 : 2, dpr = () => Math.min(devicePixelRatio || 1, dprMax);
+  const INK = '#1B2968', SKY = '#3FADE2', MINT = '#00DBB5', dprMax = phone ? 2.5 : 2, dpr = () => Math.min(devicePixelRatio || 1, dprMax);
+  const kart = n => n + '\u00a0' + (n % 10 === 0 || n % 100 > 10 && n % 100 < 20 ? 'kartų' : n % 10 === 1 ? 'kartą' : 'kartus'); /* 20 kartų, 35 kartus */
   const css = (e, n) => parseFloat(getComputedStyle(e).getPropertyValue(n)), subs = [];
   const zip = async (u, f) => { const r = await fetch(u); return f(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); };
   const near = (el, f) => new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); f(); } }, { rootMargin: '700px 200px' }).observe(el);
@@ -47,7 +48,7 @@
   /* ---- the house at the end of the page: the largest round scale that fits beside the form */
   const house = () => $('[data-gd]').forEach(e => {
     const box = e.parentNode, up = e.previousElementSibling, room = box.getBoundingClientRect().bottom + 120 - up.getBoundingClientRect().bottom - 62; if (getComputedStyle(box).flexDirection !== 'column') return;
-    const s = [100, 150, 200, 250, 300, 400, 500, 600, 800].find(v => +e.dataset.gd * 1000 / v * mm <= box.clientWidth && 16.96 * 1000 / v * mm <= room); e.classList.toggle('no', !s); if (s) { e.style.width = `calc(${(+e.dataset.gd * 1000 / s).toFixed(2)}*var(--mm))`; e.querySelector('b').textContent = s; }
+    const s = [100, 150, 200, 250, 300, 400, 500, 600, 800].find(v => +e.dataset.gd * 1000 / v * mm <= box.clientWidth && 16.96 * 1000 / v * mm <= room); e.classList.toggle('no', !s); if (s) { e.style.width = `calc(${(+e.dataset.gd * 1000 / s).toFixed(2)}*var(--mm))`; e.querySelector('b').textContent = kart(s); }
   });
   addEventListener('load', house); addEventListener('resize', house); subs.push(() => requestAnimationFrame(house)); house();
 
@@ -71,7 +72,7 @@
     const size = () => {
       W = el.clientWidth; H = el.clientHeight; if (!W) return; r = dpr(); cv.width = W * r; cv.height = H * r;
       const fit = v => M.find(q => v[2] * mm / q <= W && v[3] * mm / q <= H), v = g.v.find(v => fit(v) <= v[4]) || g.v[g.v.length - 1], s = mm / (m = fit(v) || 60), w = W / mm, h = H / mm; // the largest part of the window that fits whole, in the largest round scale
-      c0 = [W / 2 - v[0] * s, H / 2 + v[1] * s]; $('[data-mn]', fig).forEach(e => { e.textContent = m; });
+      c0 = [W / 2 - v[0] * s, H / 2 + v[1] * s]; $('[data-mn]', fig).forEach(e => { e.textContent = 'dm' in e.dataset ? m : kart(m); });
       mid = own || (phone ? g.p : g.c || [w < g.w + 40 ? g.w / 2 + 20 - w / 2 : 0, h < g.h + 40 ? g.h / 2 + 18 - h / 2 : 0]); put(); // in 1:1 the medallion stands in the middle; if it does not fit, its upper right edge stays in view
       if (fs) { const [a, b, x, y, c] = g.l, fw = fs.offsetWidth, fh = fs.offsetHeight, fx = Math.min(c0[0] + a * s, W - fw - 8), fy = clamp(c0[1] - b * s - fh / 2, 8, H - fh - 8); fs.style.left = fx + 'px'; fs.style.top = fy + 'px'; led = fw ? [c0[0] + x * s > fx + fw ? fx + fw : fx, fy + fh / 2, x, y, c] : null; }
       ask();
@@ -137,7 +138,7 @@
     const middle = () => {
       const W = v.clientWidth, own = css(v, '--own') === 1, pad = Math.min(12, 3 * mm); if (!W) return;
       const fits = (q, S) => (q[2] - q[0]) * S + 2 * pad <= W && (!own || (q[3] - q[1]) * S + 2 * pad <= v.offsetHeight), f = innerWidth > 760 && fit.find(([n, i]) => fits(all[i], 1000 / n * mm));
-      if (f && f[0] !== k()) { fig.style.setProperty('--m', f[0]); fig.querySelector('figcaption .sd').textContent = 'M\u00a01:' + f[0]; write(); }
+      if (f && f[0] !== k()) { fig.style.setProperty('--m', f[0]); fig.querySelector('figcaption .sd').textContent = kart(f[0]) + ' mažiau nei iš tikrųjų, M\u00a01:' + f[0]; write(); }
       const S = box.offsetWidth / w, q = parts.find(q => fits(q, S)) || parts[parts.length - 1]; part = all.indexOf(q);
       const head = fig.dataset.ex === 'fasadas' && part < 2 ? 44 : 0; // the text over the length of a whole facade stands above the sheet
       v.style.height = own ? '' : Math.min(h * S, (q[3] - q[1]) * S + 2 * pad) + head + 'px'; const H = v.offsetHeight, y = H / 2 - (q[1] + q[3]) / 2 * S;
@@ -205,12 +206,12 @@
     };
     const paint = (a, b) => {
       const r = dpr(), x = cv.getContext('2d'); if (cv.width !== Math.round(W * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); } x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H);
-      x.fillStyle = '#fff'; x.beginPath(); x.moveTo(a * s, H); x.lineTo(a * s, Y(b.v - b.n)); x.lineTo((a + 2) * s, Y(b.v + b.n)); x.lineTo((a + 2) * s, H); x.fill();
+      x.fillStyle = MINT; x.beginPath(); x.moveTo(a * s, H); x.lineTo(a * s, Y(b.v - b.n)); x.lineTo((a + 2) * s, Y(b.v + b.n)); x.lineTo((a + 2) * s, H); x.fill();
       x.fillStyle = INK; x.beginPath(); const n = m.length - 1; [[o0, H], [o0, 0], [w0, 0], [w0, Y(m[0])], ...m.map((v, i) => [i * .05 + .025, Y(v)]), [w1, Y(m[n])], [w1, 0], [o1, 0], [o1, H]].forEach(([u, v]) => x.lineTo((u - off) * s, v)); x.fill();
-      x.fillStyle = 'rgb(' + G + ')'; x.beginPath(); for (let i = 0; i < d.x.length; i++) { const u = (d.x[i] / 1000 - off) * s; if (u < 0) continue; if (u > W) break; if (u > a * s && u < (a + 2) * s && d.y[i] / 10 > at(d.x[i] / 1000) - 1) continue; x.rect(u, Y(d.y[i] / 10) - .5, 1.6, 1.6); } x.fill();
+      x.fillStyle = SKY; x.beginPath(); for (let i = 0; i < d.x.length; i++) { const u = (d.x[i] / 1000 - off) * s; if (u < 0) continue; if (u > W) break; if (u > a * s && u < (a + 2) * s && d.y[i] / 10 > at(d.x[i] / 1000) - 1) continue; x.rect(u, Y(d.y[i] / 10) - .5, 1.6, 1.6); } x.fill();
     };
     const size = () => {
-      const L = w1 - w0; if (innerWidth > 760) { const n = [20, 25, 30, 35, 40, 50, 60].find(n => (L + .2) * 1000 / n * mm <= fig.clientWidth) || 80; fig.style.setProperty('--m', n); fig.querySelector('figcaption .sd').textContent = n; } // the largest scale in which the whole room fits; on a phone it stays 1:40 and slides
+      const L = w1 - w0; if (innerWidth > 760) { const n = [20, 25, 30, 35, 40, 50, 60].find(n => (L + .2) * 1000 / n * mm <= fig.clientWidth) || 80; fig.style.setProperty('--m', n); fig.querySelector('figcaption .sd').textContent = kart(n); } // the largest scale in which the whole room fits; on a phone it stays 1:40 and slides
       W = box.clientWidth; H = box.clientHeight; s = 1000 / css(fig, '--k0') * mm; yb = H - Math.max(11 * mm, H > 70 * mm ? H * .24 : 0); mode = W > (L + .1) * s ? 0 : innerWidth > 760 ? 1 : 2; const f = W / s;
       A = mode ? w0 - .25 : w0 - (f - L) * (w0 - o0) / (o1 - o0 - L); K = mode ? (L + .5 - f) / (len - 2) : 0; dim.hidden = !!mode; dim.style.cssText = `left:${(w0 - A) * s}px;width:${L * s}px`; dim.innerHTML = `<i></i><i></i><b><em>${num(L, 2)} m</em> ekrane ${num(L * s / mm, 1)} mm</b>`; put(a);
     };

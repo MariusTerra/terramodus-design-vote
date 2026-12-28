@@ -87,3 +87,5 @@ b,strong{font-weight:600}a{color:var(--navy)}
 .sk-k{margin:26px 0 40px}.sk-k .zz{display:block;position:static;width:auto;margin-bottom:34px}.crumbs li:nth-child(3){display:none}.sk-k .ax li:nth-child(3){display:none}
 .sv{padding-top:14px}.crumbs{font-size:15px;margin-bottom:8px}.eil>div{padding-top:10px}.eil dt{font-size:14.5px}.eil dd{padding-top:6px;border-width:4px}.pora,.kvs{grid-template-columns:minmax(0,1fr)}.sar b{font-size:20px}.sar a{gap:12px}.sar .rs{max-width:49%}.gau b{font-size:18px}.smt{grid-template-columns:repeat(10,1fr)}.sub{font-size:18px}.zg b{font-size:88px}.gh b{font-size:76px}.gp li b{font-size:20px}}
 #uzklausa{scroll-margin-top:104px}@media(max-width:760px){#uzklausa{scroll-margin-top:84px}}
+/* a low laptop: files, term and price stay in the first screen */
+@media(min-width:1001px) and (max-height:800px){.sv .eil{width:62%}}

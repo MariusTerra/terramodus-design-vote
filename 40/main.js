@@ -81,7 +81,7 @@ const FAS = {"w":2620,"h":1416,"win":[[0.8817,0.1871,0.9023,0.2895],[0.7817,0.18
         const a = i.naturalWidth / i.naturalHeight, l = fit === 'dw' && !phone() ? g * 3.5 : x0(g), w = W - l, p = fit === 'dw' ? g / 8 : 0, s = fit === 'dw' ? Math.min((w - 2 * p) / a, H - 2 * p) : Math.max(w / a, H); return [l + (w - s * a) * (fig.dataset.x || .5), (H - s) / 2, s * a, s]; },
       clip: (W, H, g) => [x0(g), -g], under: fit === 'dw' ? (W, H, g) => [x0(g), -g, W + g, H + g] : null,
       quiet: (W, H, g) => phone() ? null : [0, -g, g * 3.5, H - g],
-      rest: (W, H, g) => [phone() ? g * 1.15 : own ? Math.min(g * 5.2, W - H * .47) : g * 4.75, -inf, inf, inf], start: (W, H, g) => [W + 4 * g, -inf, inf, inf] });
+      rest: (W, H, g) => fit === 'dw' ? [-inf, -inf, inf, inf] : [phone() ? g * 1.15 : own ? Math.min(g * 5.2, W - H * .47) : g * 4.75, -inf, inf, inf], start: (W, H, g) => [W + 4 * g, -inf, inf, inf] });
     if (fig.dataset.lq) from(fig.dataset.lq).then(i => { if (!M.full) M.set(i, true); });
     const run = () => ready(img).then(i => { M.full = 1; M.set(i); if (!M.size()[0]) M.late = 1; });
     if (sec.closest('.job')) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { ob.disconnect(); run(); } }), { threshold: .25 }).observe(sec); else run();
@@ -111,9 +111,8 @@ const FAS = {"w":2620,"h":1416,"win":[[0.8817,0.1871,0.9023,0.2895],[0.7817,0.18
     return my;
   }
   const px = new Map(), see = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { px.get(e.target).to(true); see.unobserve(e.target); } }), { threshold: .35 });
-  /* a finger has no pointer: there the tiles are sharp while they pass the middle of the screen */
-  const touch = matchMedia('(hover:none)').matches, focus = new IntersectionObserver(es => es.forEach(e => px.get(e.target).to(e.isIntersecting)), { rootMargin: '-22% 0px -26% 0px', threshold: .3 });
-  $$('.ph').forEach(b => { const p = Px(b); px.set(b, p); if ('px' in b.dataset) see.observe(b); else if (touch) focus.observe(b); else { const t = b.closest('a'); t.addEventListener('pointerenter', () => p.to(true)); t.addEventListener('pointerleave', () => { if (!t.matches(':focus-visible') && !b.hold) p.to(false); }); t.addEventListener('focus', () => p.to(true)); t.addEventListener('blur', () => { if (!b.hold) p.to(false); }); } });
+  /* every tile gets sharp when it is seen and stays sharp: a client looks for work, not for squares */
+  $$('.ph').forEach(b => { const p = Px(b); px.set(b, p); see.observe(b); });
 
   /* ---- detail and work: left what was measured, right what is drawn from it, both on the same grid of 5 mm x 2, 4, 8 … (all lengths here are centimetres) ---- */
   const stg = $('[data-stage]');
@@ -141,7 +140,7 @@ const FAS = {"w":2620,"h":1416,"win":[[0.8817,0.1871,0.9023,0.2895],[0.7817,0.18
   }
 
   /* ---- search on the page of all services: what fits becomes sharp ---- */
-  const find = $('.cat [data-find]'); if (find) { const all = $$('[data-list] li .ph'), f = () => requestAnimationFrame(() => { const q = find.value.trim().length > 1; $('.gps').classList.toggle('few', q); all.forEach(b => { const hit = q && b.offsetParent; b.hold = !!hit; if (!touch || hit) px.get(b).to(!!hit); }); }); find.addEventListener('input', f); if (find.value) setTimeout(f, 60); }
+  const find = $('.cat [data-find]'); if (find) { const all = $$('[data-list] li .ph'), f = () => requestAnimationFrame(() => { const q = find.value.trim().length > 1; $('.gps').classList.toggle('few', q); all.forEach(b => { const hit = q && b.offsetParent; if (hit) px.get(b).to(true); }); }); find.addEventListener('input', f); if (find.value) setTimeout(f, 60); }
 
   /* the list over the page keeps the colours of the groups */
   $$('.all-list>*').forEach((e, i) => { const c = ['c-navy', 'c-sky', 'c-mint', 'c-g2'][i]; if (c && $('h3', e)) e.classList.add(c); });

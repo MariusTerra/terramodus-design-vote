@@ -398,5 +398,5 @@ html:has(.d44){scroll-padding:64px 0 72px}
 .d44 .all-n a:hover,.d44 .all-n a:focus-visible,.d44 .all-list li a:hover,.d44 .all-list li a:focus-visible{background:var(--mint);color:var(--i);--hb:var(--i)}
 .d44 .sm a:hover .sm-l,.d44 .sm a:focus-visible .sm-l{background:var(--mint)}
 /* the paper's own marks are quiet */
-.d44 .mk{color:#6b6e6d}.d44 .mk li{border-top-color:var(--g2)}
+.d44 .mk{color:#363636}.d44 .mk li{border-top-color:var(--g2)}
 @media(max-width:760px){.d44 .hd{height:54px}.d44 .lg{width:98px;height:46px}.d44 .sm-l{background:none}}

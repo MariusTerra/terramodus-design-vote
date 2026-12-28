@@ -3,7 +3,7 @@
 (function () {
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], { clamp } = TM, body = document.body, st = $('.st');
   if (!st) return; /* every page of this design has the stage */
-  const D = '../duom/d33/', BG = [11 / 255, 27 / 255, 63 / 255], cv = $('canvas', st), still = $('.still', st), free = $('.fr', st);
+  const D = '../duom/d33/', BG = [27 / 255, 41 / 255, 104 / 255], cv = $('canvas', st), still = $('.still', st), free = $('.fr', st);
 
   /* ---- scans: files from coarse to fine, how many of them a phone takes, point size (m), the way the scanner passes: [x, y, 0 turns round x,y | 1 along y | 2 along x, start or scale] ---- */
   const CL = {
@@ -61,10 +61,11 @@
   };
 const ROOMS = [[-687.6, 767.75, 23.4, 28.35, 'Kambarys'], [-677.53, 767.75, 23.4, 26.06, 'Kambarys'], [-677.3, 763, 23.4, 22.71, 'Holas'], [-686.23, 759.56, 23.4, 23.62, 'Kambarys'], [-680.98, 758, 23.4, 28.21, 'Kambarys'], [-676.35, 758.97, 23.4, 13.2, 'Kambarys'], [-672.33, 756.96, 23.4, 15.62, 'Kambarys'], [-672.28, 764.21, 23.4, 12.93, 'Kambarys'], [-668.76, 764.49, 23.4, 14.52, 'Kambarys'], [-681.99, 767.7, 23.4, 15.97, 'Laiptinė'], [-668.85, 755.69, 23.4, 6.13], [-672.99, 761.74, 23.4, 7.36], [-669.51, 758.67, 23.4, 5.86], [-687.99, 764.2, 23.4, 6.61], [-682.1, 761.98, 23.4, 6.51], [-685.35, 764.22, 23.4, 4.8]];
   const small = () => TM.phone || innerWidth < 700;
-  const NAMES = { h: 'Aukštis', c: 'Tikros spalvos', l: 'Linijos', t: 'Dangos', d: 'Nuokrypis' };
+  const NAMES = { h: 'Pagal aukštį', c: 'Tikros spalvos', l: 'Kontūrai', t: 'Dangos ir medžiai', d: 'Nuokrypis' }; /* where our own drawing lies on the scan, the third one is called „Brėžinys“ */
 
   /* ---- drawing ---- */
-  const RAMP = 'vec3 tmRamp(float t){t=clamp(t,0.,1.);return mix(mix(vec3(.106,.161,.408),vec3(.247,.678,.886),smoothstep(.06,.5,t)),vec3(0.,.859,.71),smoothstep(.5,.86,t));}';
+  /* the brand strip as a height scale; the ground is its navy, so the lowest place starts a quarter up the strip and never sinks into the ground (the legend says the same) */
+  const RAMP = 'vec3 tmRamp(float t){t=.26+.74*clamp(t,0.,1.);return mix(mix(vec3(.106,.161,.408),vec3(.247,.678,.886),smoothstep(.06,.5,t)),vec3(0.,.859,.71),smoothstep(.5,.86,t));}';
   const ORDER = 'float order(vec3 p){return uSc.z<.5?fract(atan(p.x-uSc.x,p.y-uSc.y)/6.283185+uSc.w):uSc.z<1.5?(p.y-uSc.y)*uSc.w:(p.x-uSc.x)*uSc.w;}';
   const SH = {
     head: RAMP + 'uniform vec4 uSc,uKd;uniform vec3 uBgc;uniform float uIso,uDp;flat out vec4 vG;' + ORDER,
@@ -76,15 +77,15 @@ const ROOMS = [[-687.6, 767.75, 23.4, 28.35, 'Kambarys'], [-677.53, 767.75, 23.4
     col: 'float gd=k<.5?step(50.,e8)*step(e8,150.):k<1.5?step(.5,cs)*step(cs,1.5):k<2.5?step(.5,cs)*step(cs,3.5):0.;vG=vec4(0.);if(gd>.5){vec3 un=(uV*vec4(0.,0.,1.,0.)).xyz;float dn=dot(v.xyz,un);vR=clamp(abs(dn)/length(v.xyz),.12,1.);vG=vec4(un,dn);}if(k>1.5&&k<2.5&&cs>5.5)gl_PointSize=min(gl_PointSize*.6,3.*uDp);' +
       'float nx=gl_Position.x/gl_Position.w;if(uB.w>.5&&hash(id+.5)>smoothstep(-.74,-.42,nx)){gl_Position=vec4(2.);gl_PointSize=0.;return;}' +
       'float l=dot(c.rgb,vec3(.3,.59,.11)),cf=uCutW>0.&&uCut[0].z>.5?smoothstep(-uCutW,-uCutW*.55,w.z+uCut[0].w):0.;vec3 h=tmRamp((w.z-uA.x)/(uA.y-uA.x))*mix(1.,.5+l*1.1,uKd.y);if(pl>.5&&k<1.5)h=mix(uBgc,h,.62);if(uKd.w>.5&&abs(cs-uKd.w)>.5)h=mix(uBgc,h,.34);if(uIso>0.){float f=abs(fract(w.z/uIso+.5)-.5)*uIso;h=mix(h,vec3(1.),(1.-smoothstep(uIso*.03,uIso*.06,f))*.85);}' +
-      'vK=1.;if(md<.5)col=mix(uBgc,h,.3);else if(md>7.5){col=mix(uBgc,c.rgb*vec3(.72,.86,1.1),.34);cf*=.3;}else if(md<1.5)col=h;else if(md<2.5)col=c.rgb*(pl>.5?.8:1.);else if(md<3.5){col=h;vK=0.;}else if(md<4.5)col=vec3(.93,.95,.97)*(.62+.42*l)*(pl>.5?.72:1.);' +
-      'else if(md<5.5)col=(cs<.5?vec3(.82,.86,.9):cs<1.5?vec3(.15,.23,.53):cs<2.5?vec3(.247,.678,.886):cs<3.5?vec3(0.,.859,.71):cs<4.5?vec3(.03,.55,.5):cs<5.5?vec3(1.):vec3(.55,.62,.75))*(cs>.5&&cs<1.5?.62+1.15*l:.72+.5*l);' +
-      'else if(k>3.5&&e8<4.)col=mix(uBgc,vec3(.34,.45,.66)*(.45+.85*l),.78);else{float t=clamp(dv/(k<3.5?60.:32.),-1.,1.);col=mix(vec3(.93,.96,.98),t<0.?vec3(.18,.56,.88):vec3(0.,.82,.67),smoothstep(0.,1.,abs(t)));}col=mix(col,uCutC,cf*(md<.5?.4:1.));col=mix(col,vec3(1.),bm*.9);col=mix(uBgc,col,uB.y);',
+      'vK=1.;if(md<.5)col=mix(uBgc,h,.3);else if(md>7.5){col=mix(uBgc,c.rgb*vec3(.8,.9,1.1),.34);cf*=.3;}else if(md<1.5)col=h;else if(md<2.5)col=c.rgb*(pl>.5?.8:1.);else if(md<3.5){col=h;vK=0.;}else if(md<4.5)col=vec3(.93,.95,.97)*(.62+.42*l)*(pl>.5?.72:1.);' +
+      'else if(md<5.5)col=(cs<.5?vec3(.882):cs<1.5?vec3(.698,.706,.702):cs<2.5?vec3(.882):cs<3.5?vec3(.247,.678,.886):cs<4.5?vec3(0.,.859,.71):cs<5.5?vec3(1.,.612,0.):vec3(.698,.706,.702))*(cs>.5&&cs<1.5?.62+.9*l:.72+.5*l);' +
+      'else if(k>3.5&&e8<4.)col=mix(uBgc,vec3(.698,.706,.702)*(.45+.85*l),.62);else{float t=clamp(dv/(k<3.5?60.:32.),-1.,1.);col=mix(vec3(.96,.97,.98),t<0.?vec3(.247,.678,.886):vec3(0.,.859,.71),smoothstep(0.,1.,abs(t)));}col=mix(col,uCutC,cf*(md<.5?.4:1.));col=mix(col,vec3(1.),bm*.9);col=mix(uBgc,col,uB.y);',
     /* transparency of the picture tells the last pass what a point is: 1 surface, .5 line drawing, 0 nothing */
     fs: '#version 300 es\nprecision highp float;in vec3 vC;in float vK;flat in float vR;flat in vec4 vG;uniform mat4 uP;uniform vec2 uVp;out vec4 o;void main(){vec2 d=gl_PointCoord-.5;d.y/=vR;if(dot(d,d)>.25)discard;o=vec4(vC,.5+.5*vK);float z=gl_FragCoord.z;' +
       /* ground: every disc lies in its own plane, so neighbours meet without a step */
       'if(vG.w!=0.){vec2 n=gl_FragCoord.xy/uVp*2.-1.;float t=vG.w/dot(vG.xyz,vec3((n.x+uP[2][0])/uP[0][0],(n.y+uP[2][1])/uP[1][1],-1.));if(t>0.)z=(uP[3][2]/t-uP[2][2])*.5+.5;}gl_FragDepth=z;}'
   };
-  /* first pass closes the gaps between points, second shades by depth and draws the lines where the depth breaks */
+  /* first pass closes the gaps between points, second shades by depth, towards the navy of the page and never to black, and draws the lines where the depth breaks */
   const QV = '#version 300 es\nout vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}';
   const LN = 'uniform vec2 uNF,uPx;float ln(float z){return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}const vec2 K[8]=vec2[8](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1),vec2(.71,.71),vec2(-.71,-.71),vec2(.71,-.71),vec2(-.71,.71));';
   const FILL = '#version 300 es\nprecision highp float;precision highp sampler2D;in vec2 uv;uniform sampler2D uC,uD;uniform float uHole,uTh;out vec4 o;' + LN +
@@ -93,10 +94,10 @@ const ROOMS = [[-687.6, 767.75, 23.4, 28.35, 'Kambarys'], [-677.53, 767.75, 23.4
     'void main(){float d0=texture(uD,uv).r;vec4 c=texture(uC,uv);bool bg=d0>=1.;float z=bg?0.:ln(d0),e=0.,s=0.,li=0.,L[8];' +
     'for(int i=0;i<8;i++){vec2 q=uv+K[i]*uPx*uRad;float d=texture(uD,q).r;L[i]=d>=1.?-1.:ln(d);if(bg&&d<1.&&texture(uC,q).a<.7)li=1.;}' +
     'if(bg){o=vec4(mix(uBg,vec3(.96,.98,1.),li*uPersp),1.);return;}bool dr=c.a<.7;for(int i=0;i<8;i+=2){float a=L[i],b=L[i+1];if(a<0.||b<0.){e=1.;s+=.5;continue;}e=max(e,smoothstep(uTh*.5,uTh*1.2,abs((a+b)*.5-z)));s+=clamp((z-min(a,b))*uFoc/z*.02,0.,1.);}' +
-    'vec3 k=c.rgb*exp(-s*uE);if(dr)k=mix(mix(uBg,c.rgb,.13),mix(uBg,vec3(.96,.98,1.),uPersp),e);o=vec4(k,1.);}';
+    'vec3 k=mix(uBg,c.rgb,exp(-s*uE));if(dr)k=mix(mix(uBg,c.rgb,.13),mix(uBg,vec3(.96,.98,1.),uPersp),e);o=vec4(k,1.);}';
   /* walls as a solid model */
   const MV = '#version 300 es\nprecision highp float;layout(location=0) in vec4 a;uniform mat4 uV,uP;uniform vec4 uSc,uB;uniform float uZk,uFz;out vec3 vN;out vec3 vP;out float vO;' + ORDER + 'void main(){vec3 p=vec3(-691.2,753.1,23.385)+vec3(a.xy,uZk<.9?(a.z>1.?a.z*uZk:-uFz*100.):a.z)*.01;float n=a.w;vN=n>99.?vec3(0,0,n-99.):vec3(cos(n*.174533),sin(n*.174533),0.);vP=p;vO=order(p);gl_Position=uP*(uV*vec4(p,1.));}';
-  const MF = '#version 300 es\nprecision highp float;in vec3 vN;in vec3 vP;in float vO;uniform vec4 uB;uniform vec3 uBgc;uniform float uZk;out vec4 o;void main(){if(uZk>.9&&vO>uB.x)discard;vec3 c;if(vN.z>4.5)c=vec3(.10,.16,.38);else if(vN.z>3.5)c=vec3(.33,.44,.70);else if(vN.z>2.5)c=vec3(.15,.23,.53);else if(vN.z>1.5)c=vec3(.80,.85,.91);else if(vN.z>.5)c=uZk>1.5?vec3(.86,.93,.98):uZk>.9?vec3(0.,.859,.71):vec3(.55,.64,.80);else{float k=dot(normalize(vN),normalize(vec3(.45,-.75,.0)));c=mix(vec3(.30,.40,.66),vec3(.93,.96,.99),smoothstep(-.9,.95,k));}float bm=uZk>.9&&uB.x<.999?1.-smoothstep(0.,.007,uB.x-vO):0.;o=vec4(mix(uBgc,mix(c,vec3(1.),bm),uB.y),1.);}';
+  const MF = '#version 300 es\nprecision highp float;in vec3 vN;in vec3 vP;in float vO;uniform vec4 uB;uniform vec3 uBgc;uniform float uZk;out vec4 o;void main(){if(uZk>.9&&vO>uB.x)discard;vec3 c;if(vN.z>4.5)c=vec3(.17,.33,.60);else if(vN.z>3.5)c=vec3(.40,.52,.76);else if(vN.z>2.5)c=vec3(.20,.42,.70);else if(vN.z>1.5)c=vec3(.84,.87,.91);else if(vN.z>.5)c=uZk>1.5?vec3(.86,.93,.98):uZk>.9?vec3(0.,.859,.71):vec3(.698,.706,.702);else{float k=dot(normalize(vN),normalize(vec3(.45,-.75,.0)));c=mix(vec3(.42,.52,.76),vec3(.96,.97,.99),smoothstep(-.9,.95,k));}float bm=uZk>.9&&uB.x<.999?1.-smoothstep(0.,.007,uB.x-vO):0.;o=vec4(mix(uBgc,mix(c,vec3(1.),bm),uB.y),1.);}';
 
   /* the drawing itself: the lines our draughtsmen drew, laid on the scan (kinds: 0 outline, 1 detail, 2 windows and doors, +10 for every next facade; 5 walls of the plan, 6 the rest of the plan) */
   const LV = '#version 300 es\nprecision highp float;layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in float k;uniform mat4 uV,uP;uniform vec4 uSc,uL;uniform vec2 uVp;uniform vec3 uE;out float vS;out float vO;out float vW;out float vK;' + ORDER + 'vec4 at(vec3 p){vec4 e=uV*vec4(p,1.);e.xyz*=1.-uL.y/length(e.xyz);return uP*e;}' +
@@ -115,7 +116,7 @@ const ROOMS = [[-687.6, 767.75, 23.4, 28.35, 'Kambarys'], [-677.53, 767.75, 23.4
   /* a room as the scanner sees it from its own place */
   const PV = '#version 300 es\nprecision highp float;in vec2 uv;uniform sampler2D uT;uniform vec4 uA,uB;uniform vec3 uBgc;uniform vec2 uH;out vec4 o;float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}' +
     'void main(){vec2 p=(uv*2.-1.-uH)*vec2(uA.w,1.)*uA.z;vec3 d=normalize(vec3(p.x,1.,p.y));float c=cos(uA.y),s=sin(uA.y);d=vec3(d.x,d.y*c-d.z*s,d.y*s+d.z*c);float az=atan(d.x,d.y)+uA.x,el=asin(d.z);float i=texture(uT,vec2(fract(az/6.283185),.5-el/3.141593)).g;' +
-    'vec3 k=mix(vec3(.05,.12,.29),vec3(.95,.97,1.),pow(i,1.35));float so=uv.x;k=mix(uBgc,k,so<uB.x?1.:.3);if(uB.x>.001&&uB.x<.999)k=mix(k,vec3(1.),(1.-smoothstep(0.,.004,abs(so-uB.x)))*.9);if(uB.z>.5&&hs(floor(gl_FragCoord.xy/uB.w))>smoothstep(.14,.3,uv.x))k=uBgc;o=vec4(mix(uBgc,k,uB.y),1.);}';
+    'vec3 k=mix(vec3(.07,.11,.28),vec3(.97,.98,1.),pow(i,1.35));float so=uv.x;k=mix(uBgc,k,so<uB.x?1.:.3);if(uB.x>.001&&uB.x<.999)k=mix(k,vec3(1.),(1.-smoothstep(0.,.004,abs(so-uB.x)))*.9);if(uB.z>.5&&hs(floor(gl_FragCoord.xy/uB.w))>smoothstep(.14,.3,uv.x))k=uBgc;o=vec4(mix(uBgc,k,uB.y),1.);}';
   const PAN = {}; let pp = null, pva = null;
   function loadPano(k) { if (PAN[k]) return; PAN[k] = {}; const i = new Image(); i.onload = () => { const gl = G.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); PAN[k].t = t; dirty = 1; idle(0); }; i.src = D + 't' + k + (TM.phone ? '-m' : '') + '.webp'; }
   function drawPano(front, vis, thin) {
@@ -210,7 +211,7 @@ const ROOMS = [[-687.6, 767.75, 23.4, 28.35, 'Kambarys'], [-677.53, 767.75, 23.4
   function count() { if (!cnt || !S) return; if (S.pic || S.pano) { cnt.textContent = ''; return; } const c = CL[S.c]; let n = 0; (c.lv || []).forEach(l => { if (l) n += l.n; }); cnt.textContent = n.toLocaleString('lt-LT') + ' taškų'; }
   function tools() {
     const v = V[key]; if (!v) return; st.classList.toggle('is-pic', !!v.pic); if (cap && v.s) cap.textContent = v.s + (v.rooms && small() ? ', m²' : ''); const on = v.pic ? '' : Object.keys(M).find(k => M[k] === (live ? modeOf(v) : M[v.m]));
-    if (tool) { tool.hidden = !live || !(v.t || v.at); if (live && v.at) tool.innerHTML = v.at.map(([k, n]) => `<button type="button" data-p="${k}" aria-pressed="${k === v.pano}">${n}</button>`).join(''); if (live && v.t) tool.innerHTML = [...v.t].map(k => `<button type="button" data-m="${k}" aria-pressed="${k === on}">${k === 'c' && v.cut ? 'Kaip nuskenuota' : NAMES[k]}</button>`).join(''); }
+    if (tool) { tool.hidden = !live || !(v.t || v.at); if (live && v.at) tool.innerHTML = v.at.map(([k, n]) => `<button type="button" data-p="${k}" aria-pressed="${k === v.pano}">${n}</button>`).join(''); if (live && v.t) tool.innerHTML = [...v.t].map(k => `<button type="button" data-m="${k}" aria-pressed="${k === on}">${k === 'c' && v.cut ? 'Kaip nuskenuota' : k === 'l' && v.ln ? 'Brėžinys' : NAMES[k]}</button>`).join(''); if (live && (v.t || v.at)) tool.insertAdjacentHTML('afterbegin', `<span>${v.t ? 'Rodyti:' : 'Vieta:'}</span>`); }
     if (leg) { const kind = !v.l && on !== 't' ? 'no' : on === 'h' || on === 'd' || on === 't' ? on : 'no', T = []; leg.className = 'lg ' + kind; if (st.classList.contains('mm') !== (kind === 'd')) { st.classList.toggle('mm', kind === 'd'); measure(); }
       if (kind === 'h') { const o = v.o || 0; for (let t = Math.ceil((v.z[0] - o) / v.l) * v.l; t <= v.z[1] - o + 1e-6; t += v.l) T.push([(t + o - v.z[0]) / (v.z[1] - v.z[0]), TM.num(t, v.l < 1 ? 1 : 0) + ' m']); }
       if (kind === 'd') { const R = CL[v.c].k < 3.5 ? 60 : 32; const l = v.l * (small() && v.l > 5 ? 2 : 1); for (let t = -Math.floor(R / l) * l; t <= R; t += l) T.push([.5 + t / R / 2, (t > 0 ? '+' : t < 0 ? '−' : '') + Math.abs(t) + ' mm']); }
@@ -249,7 +250,7 @@ const ROOMS = [[-687.6, 767.75, 23.4, 28.35, 'Kambarys'], [-677.53, 767.75, 23.4
   const mark = r => { if (r === row) return; row && row.classList.remove('on'); row = r; r && r.classList.add('on'); };
   function read(now) {
     const n = narrow.matches, sb = st.getBoundingClientRect(), line = side.matches ? innerHeight * .52 : n ? Math.max(sb.bottom, 58) + (rail.length ? 104 : 52) : innerHeight * .46; let s = secs[0]; for (const x of secs) if (x.getBoundingClientRect().top <= line) s = x;
-    if (s !== sec) { sec = s; rail.forEach(a => a.getAttribute('href') === '#' + s.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); mark(null); if (!now) say(s.dataset.sec, 110); }
+    if (s !== sec) { sec = s; rail.forEach(a => { if (a.getAttribute('href') !== '#' + s.id) return a.removeAttribute('aria-current'); a.setAttribute('aria-current', 'true'); const p = a.parentNode; if (p.scrollWidth > p.clientWidth) p.scrollTo({ left: a.offsetLeft - 20, behavior: TM.calm ? 'auto' : 'smooth' }); }); mark(null); if (!now) say(s.dataset.sec, 110); }
     if (n && !now) { let r = null; for (const x of rows) { const b = x.getBoundingClientRect(); if (b.height && b.top <= line && b.bottom > line) r = x; } if (r !== row) { mark(r); say(r ? r.dataset.v : sec.dataset.sec, 150); } }
     return s;
   }

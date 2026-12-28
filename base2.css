@@ -13,7 +13,7 @@ button,input,select,textarea{font:inherit;color:inherit;border-radius:0}button{c
 .demo a{color:#fff;text-decoration:none;padding:9px 4px}.demo a:hover{text-decoration:underline}.demo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.demo nav{display:flex;gap:4px}.demo nav a{padding:7px 10px;font-size:15px}
 /* form: always white fields with dark text */
 .tm-form{display:grid;gap:14px}.fld label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}.fld label span{font-weight:400;opacity:.8}
-.fld input,.fld select,.fld textarea,.all-find input{display:block;width:100%;background:#fff;color:#111820;color-scheme:light;border:1.5px solid #6B7683;border-radius:0;padding:12px 14px;font-size:17px;min-height:50px;appearance:none}
+.fld input,.fld select,.fld textarea,.all-find input{display:block;width:100%;background:#fff;color:#111820;color-scheme:light;border:1.5px solid #363636;border-radius:0;padding:12px 14px;font-size:17px;min-height:50px;appearance:none}
 .fld select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23111820' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:40px}
 .fld ::placeholder,.all-find ::placeholder{color:#5F6A76;opacity:1}.fld textarea{resize:vertical}
 .fld .err{color:#B00020;background:#fff;font-size:14.5px;padding:5px 8px;margin-top:4px}.tm-form .note{font-size:14.5px}.tm-form .ok{background:#fff;color:#111820;border:2px solid var(--acc);padding:12px 14px;font-weight:600}
